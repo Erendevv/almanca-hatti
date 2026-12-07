@@ -228,3 +228,32 @@ body{padding:0;overscroll-behavior-y:none}
 input[type=email],input[type=password]{font:inherit;font-size:16px;width:100%;padding:12px 16px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 @media(min-width:900px) and (max-width:1180px){.app{grid-template-columns:76px minmax(0,1fr) 280px}.rail .tab span,.rail .brand span{display:none}.rail .brand{justify-content:center;margin:0 0 20px}.rail .tab{justify-content:center;padding:10px}}
 @media(min-width:1500px){.wrap{max-width:760px}}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:40;display:flex;gap:10px;align-items:center;background:var(--ink);color:var(--bg);padding:10px 16px 10px 10px;border-radius:20px;max-width:min(92vw,460px);transition:.3s;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast .buddy{width:44px;height:44px;flex:none}
+.toast b{display:block;font-family:Fredoka;font-weight:600}
+.toast span{font-size:14px;opacity:.85}
+@media(min-width:900px){.toast{bottom:28px}}
+.quest{padding:8px 0}
+.quest+.quest{border-top:1px solid var(--line)}
+.qtop{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.qtop span{font-weight:800;color:var(--mute);white-space:nowrap}
+.quest.ok .qtop span{color:var(--ok)}
+.quest .pbar{margin-top:6px;height:9px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.badge{border:2px solid var(--line);border-radius:20px;padding:14px 10px;text-align:center;background:var(--card);opacity:.55}
+.badge.on{opacity:1;border-color:color-mix(in srgb,var(--sun) 70%,var(--line));background:color-mix(in srgb,var(--sun) 12%,var(--card))}
+.bico{width:46px;height:46px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;background:var(--line);color:var(--mute)}
+.badge.on .bico{background:var(--sun);color:#2b2440}
+.bico svg{width:24px;height:24px}
+.badge b{display:block;font-size:15px}
+.badge small{display:block;color:var(--mute);font-size:13px}
+.fcard{width:100%;min-height:min(52vh,360px);border:2px solid var(--line);border-bottom-width:6px;border-radius:28px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
+.fcard.back{background:color-mix(in srgb,var(--sun) 14%,var(--card));border-color:color-mix(in srgb,var(--sun) 60%,var(--line))}
+.fside{font-size:13px;font-weight:800;color:var(--mute);text-transform:none}
+.fword{font-family:Fredoka;font-weight:600;font-size:clamp(26px,6vw,40px);line-height:1.15}
+.fsub{color:var(--mute);font-size:17px}
+.link{color:var(--sunInk);font-weight:800;text-decoration:underline;padding:0}
+.ghost.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.timein{font:inherit;font-size:16px;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.levels .lv i{font-size:16px}

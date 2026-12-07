@@ -1,8 +1,14 @@
 {
   "appId": "com.almancahatti.app",
-  "appName": "Almanca Hattı",
+  "appName": "Almanca Hatt\u0131",
   "webDir": "www",
   "android": {
     "adjustMarginsForEdgeToEdge": "auto"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_notify",
+      "iconColor": "#FFC93C"
+    }
   }
 }
