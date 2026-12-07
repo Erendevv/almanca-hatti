@@ -11,15 +11,13 @@ const LEVELS=[
 {k:'S5',n:'5',cefr:'B1',t:'B1 · 1. kısım',d:'Bağımsız konuşma, iş ve toplum',c:'#7fd69a',total:250},
 {k:'S6',n:'6',cefr:'B1',t:'B1 · 2. kısım',d:'Fikir, haber, resmi işler',c:'#5ec4a8',total:250},
 {k:'S7',n:'7',cefr:'B2',t:'B2 · 1. kısım',d:'Tartışma, uzmanlık konuları',c:'#7cb8ff',total:200},
-{k:'S8',n:'8',cefr:'B2',t:'B2 · 2. kısım',d:'Akıcı ve nüanslı Almanca',c:'#9aa6ff',total:200},
-{k:'X',n:'+',cefr:'C2',t:'İleri+',d:'B1–C2 ek konular: resmi dil, deyimler, lehçeler',c:'#c39bff',total:0}];
+{k:'S8',n:'8',cefr:'B2',t:'B2 · 2. kısım',d:'Akıcı ve nüanslı Almanca',c:'#9aa6ff',total:200}];
 const LC=Object.fromEntries(LEVELS.map(l=>[l.k,l.c]));
-const LBL=Object.fromEntries(LEVELS.map(l=>[l.k,l.k==='X'?'İleri+':l.n+'. bölüm']));
+const LBL=Object.fromEntries(LEVELS.map(l=>[l.k,l.n+'. bölüm']));
 const CEFR=Object.fromEntries(LEVELS.map(l=>[l.k,l.cefr]));
 const LESSONS=6;
 const LN=['Yeni ifadeler','Kalıplar','Cümleler','Pekiştir','Dinle ve konuş','Karışık tekrar'];
-const BASE=[...LEVELS.filter(l=>l.k!=='X').flatMap(l=>(window.CUR[l.k]||[]).map((u,i)=>Object.assign({id:l.k+'-'+i,lv:l.k},u))),
-...['XB1','XB2','XC1','XC2'].flatMap(k=>(window.CUR[k]||[]).map((u,i)=>Object.assign({id:k+'-'+i,lv:'X',cefr:k.slice(1)},u)))];
+const BASE=LEVELS.flatMap(l=>(window.CUR[l.k]||[]).map((u,i)=>Object.assign({id:l.k+'-'+i,lv:l.k},u)));
 const CFG=window.APP_CONFIG||{};
 const MODEL='claude-haiku-5-5';
 
@@ -69,8 +67,8 @@ const KEY='almanca-hatti-v1';
 const DEF={v:4,xp:0,days:{},goal:20,streak:0,best:0,lastDay:null,freezes:2,units:{},items:{},mistakes:[],leg:{},rate:1,autoSpeak:true,sfx:true,level:'S1',onboarded:false,custom:[],gen:{},showTr:true,ts:0,
 stats:{lessons:0,perfect:0,listen:0,speak:0,correct:0,cards:0},daily:{},badges:{},remind:{on:false,h:20,m:0}};
 function migrate(s){const raw=s||{};s=Object.assign(clone(DEF),raw);s.stats=Object.assign(clone(DEF.stats),raw.stats||{});s.remind=Object.assign(clone(DEF.remind),raw.remind||{});
-if((raw.v||0)<4){s.units={};s.leg={};const old=raw.level||'A1';s.level=['B1','B2','C1','C2'].includes(old)?'X':'S1';s.custom=[];s.gen={}}
-if(!LEVELS.some(l=>l.k===s.level))s.level='S1';s.v=4;return s}
+if((raw.v||0)<4){s.units={};s.leg={};const old=raw.level||'A1';s.level=['B1','B2','C1','C2'].includes(old)?'S5':'S1';s.custom=[];s.gen={}}
+if(s.level==='X')s.level='S5';s.custom=(s.custom||[]).map(u=>u.lv==='X'?Object.assign({},u,{lv:'S5'}):u);if(!LEVELS.some(l=>l.k===s.level))s.level='S1';s.v=4;return s}
 let st=migrate(JSON.parse(lsGet(KEY,'null')));
 let note='';
 function save(){st.ts=Date.now();lsSet(KEY,JSON.stringify(st));schedulePush()}
@@ -207,7 +205,7 @@ catch(e){delete genBusy[u.id];note=e&&e.code==='thin'||e&&e.code==='invalid_json
 let expanded=null,view='learn',wordQ='',confirmReset=false,openTip=null,newTopic='',authMsg='',authBusy=false,remMsg='';
 const TABS=[['learn','Öğren','map'],['practice','Pratik','gym'],['quests','Görevler','star'],['words','Kelimeler','book'],['me','Profil','me']];
 function nav(){const cur=view==='chat'?'practice':view;const h=TABS.map(([k,l,i])=>`<button class="tab" data-tab="${k}" aria-current="${cur===k}">${I[i]}<span>${l}</span></button>`).join('');$('#tabs').innerHTML=h;$('#rail').innerHTML=`<div class="brand">${brezi()}<span>Almanca Hattı</span></div>`+h;
-const lv=LEVELS.find(l=>l.k===st.level);$('#top').innerHTML=`<div class="brand">${brezi()}<span>${lv.k==='X'?'İleri+':lv.cefr}</span></div><span class="stat" style="color:#f07d00" title="Günlük seri">${I.flame}${st.streak}</span><span class="stat" style="color:#3a8be0" title="Seri dondurma">${I.snow}${st.freezes}</span><span class="stat" style="color:var(--sunInk)" title="Bugünkü XP">${I.bolt}${todayXp()}</span>`}
+const lv=LEVELS.find(l=>l.k===st.level);$('#top').innerHTML=`<div class="brand">${brezi()}<span>${lv.cefr}</span></div><span class="stat" style="color:#f07d00" title="Günlük seri">${I.flame}${st.streak}</span><span class="stat" style="color:#3a8be0" title="Seri dondurma">${I.snow}${st.freezes}</span><span class="stat" style="color:var(--sunInk)" title="Bugünkü XP">${I.bolt}${todayXp()}</span>`}
 const GREET=[['Hallo! Schön, dass du da bist.','Merhaba! İyi ki geldin.'],["Los geht's!",'Hadi başlayalım!'],['Übung macht den Meister.','Usta olmak için pratik şart.'],['Heute lernen wir etwas Neues.','Bugün yeni bir şey öğreniyoruz.']];
 function questList(compact){const d=day();return quests().map(q=>{const Q=QDEF[q],n=Q.n(),v=Math.min(n,Q.v(d)),ok=d.claimed.includes(q);return `<div class="quest${ok?' ok':''}"><div class="qtop"><b>${esc(Q.t(n))}</b><span>${ok?'✓':v+'/'+n}</span></div><div class="pbar" style="--lc:${ok?'var(--ok)':'var(--sun)'}"><i style="width:${v/n*100}%"></i></div></div>`}).join('')}
 function side(){const x=todayXp(),p=Math.min(1,x/st.goal),C=2*Math.PI*44,g=GREET[new Date().getDate()%GREET.length];
@@ -223,10 +221,10 @@ function render(){day();nav();side();$('#main').innerHTML=({learn:learnV,practic
 
 /* ---------- learn ---------- */
 function learnV(){const lv=LEVELS.find(l=>l.k===st.level)||LEVELS[0],list=unitsOf(lv.k);let curFound=false;
-const chips=`<div class="levels">${LEVELS.map(l=>`<button class="lv" data-level="${l.k}" aria-pressed="${st.level===l.k}" style="--lc:${l.c}" title="${esc(l.t)}"><i>${l.n}</i><small>${l.k==='X'?'İleri+':l.k==='S1'?'Giriş':l.cefr}${unitsOf(l.k).length?' · %'+lvPct(l.k):''}</small></button>`).join('')}</div>`;
+const chips=`<div class="levels">${LEVELS.map(l=>`<button class="lv" data-level="${l.k}" aria-pressed="${st.level===l.k}" style="--lc:${l.c}" title="${esc(l.t)}"><i>${l.n}</i><small>${l.k==='S1'?'Giriş':l.cefr}${unitsOf(l.k).length?' · %'+lvPct(l.k):''}</small></button>`).join('')}</div>`;
 const have=list.filter(u=>!u.custom).length;let lockNote=false;
-const info=`<div class="lvinfo" style="--lc:${lv.c}"><div><h2>${lv.k==='X'?'İleri+ · B1–C2':lv.n+'. bölüm · '+esc(lv.t)}</h2><p>${esc(lv.d)}${lv.total?` · ${lv.total} ünite`:''}</p><div class="pbar"><i style="width:${lvPct(lv.k)}%"></i></div></div>${brezi(lvPct(lv.k)>=100?'wow':'happy')}</div>`;
-const pending=lv.total&&have<lv.total?`<div class="empty" style="margin-top:18px">${have?`Bu bölümün ${have}/${lv.total} ünitesi hazır. `:''}Kalan ${lv.total-have} ünite sonraki güncellemelerle eklenecek.${have?'':' O zamana kadar <b>İleri+</b> bölümünde B1–C2 konularına çalışabilirsin.'}${have?'':'<div class="row2" style="justify-content:center"><button class="go" data-level="X">İleri+ bölümüne git</button></div>'}</div>`:'';
+const info=`<div class="lvinfo" style="--lc:${lv.c}"><div><h2>${lv.n+'. bölüm · '+esc(lv.t)}</h2><p>${esc(lv.d)}${lv.total?` · ${lv.total} ünite`:''}</p><div class="pbar"><i style="width:${lvPct(lv.k)}%"></i></div></div>${brezi(lvPct(lv.k)>=100?'wow':'happy')}</div>`;
+const pending=lv.total&&have<lv.total?`<div class="empty" style="margin-top:18px">${have?`Bu bölümün ${have}/${lv.total} ünitesi hazır. `:''}Kalan ${lv.total-have} ünite sonraki güncellemelerle eklenecek.</div>`:'';
 const units=list.map((u,ui)=>{const done=uDone(u.id),open=unlocked(u),complete=done>=LESSONS,c=content(u),busy=genBusy[u.id];
 const btns=[];if(c&&c.tip)btns.push(`<button class="pill" data-tip="${u.id}">${openTip===u.id?'Notu kapat':'Not'}</button>`);
 if(!open)btns.push(`<button class="pill" data-skip="${u.id}">Atla</button>`);else if(complete)btns.push(st.leg[u.id]?'<span class="pill" style="background:var(--lc);color:#2b2440">Efsane</span>':`<button class="pill" data-leg="${u.id}">Efsane ol</button>`);
@@ -279,7 +277,7 @@ function meV(){const tot=unitsDone(),legs=Object.keys(st.leg).length,k=aiKey();
 return `<div class="wrap"><div class="head"><h1>Profil</h1><p>Reklam yok, can sınırı yok, her şey ücretsiz.</p></div>
 ${accountCard()}${remindCard()}
 <div class="grid2" style="margin-top:12px"><div class="card"><div class="big">${st.xp}</div><div class="lbl">toplam XP</div></div><div class="card"><div class="big" style="color:#f07d00">${st.streak}</div><div class="lbl">gün seri, en iyi ${st.best}</div></div><div class="card"><div class="big">${tot}</div><div class="lbl">ünite tamamlandı</div></div><div class="card"><div class="big">${learnedCount()}</div><div class="lbl">ifade öğrenildi, ${legs} efsane ünite</div></div></div>
-<div class="card" style="margin-top:12px"><div style="font-weight:800">Bölümler</div>${LEVELS.filter(l=>unitsOf(l.k).length).map(l=>`<div style="display:grid;grid-template-columns:96px minmax(0,1fr) 48px;gap:10px;align-items:center;margin-top:10px;--lc:${l.c}"><b>${l.k==='X'?'İleri+':l.n+'. '+l.cefr}</b><div class="pbar" style="margin:0"><i style="width:${lvPct(l.k)}%"></i></div><span class="note" style="text-align:right">%${lvPct(l.k)}</span></div>`).join('')}</div>
+<div class="card" style="margin-top:12px"><div style="font-weight:800">Bölümler</div>${LEVELS.filter(l=>unitsOf(l.k).length).map(l=>`<div style="display:grid;grid-template-columns:96px minmax(0,1fr) 48px;gap:10px;align-items:center;margin-top:10px;--lc:${l.c}"><b>${l.n+'. '+l.cefr}</b><div class="pbar" style="margin:0"><i style="width:${lvPct(l.k)}%"></i></div><span class="note" style="text-align:right">%${lvPct(l.k)}</span></div>`).join('')}</div>
 <div class="card" style="margin-top:12px"><div style="font-weight:800">Haftalık XP</div>${week()}</div>
 <div class="card" style="margin-top:12px"><div style="font-weight:800;margin-bottom:8px">Günlük hedef</div><div class="chips">${[[10,'Rahat'],[20,'Normal'],[30,'Ciddi'],[50,'Yoğun']].map(([g,l])=>`<button class="chip" data-goal="${g}" aria-pressed="${st.goal===g}">${l} · ${g} XP</button>`).join('')}</div>
 <div style="font-weight:800;margin:16px 0 8px">Konuşma hızı</div><div class="chips">${[[.8,'Yavaş'],[1,'Normal'],[1.2,'Hızlı']].map(([r,l])=>`<button class="chip" data-rate="${r}" aria-pressed="${st.rate===r}">${l}</button>`).join('')}</div>
@@ -299,7 +297,7 @@ const t=REM_TXT[Math.floor(Math.random()*REM_TXT.length)];await NLN.schedule({no
 
 /* ---------- onboarding ---------- */
 function onboard(){if(st.onboarded||!$('#ov').hidden)return;const m=$('#modal');m.hidden=false;
-const opts=[['S1','Sıfırdan başla','Giriş bölümü: hiç Almanca bilmiyorum'],['S2','Biraz biliyorum','A1, 1. kısım: selamlaşma ve temel kelimeleri biliyorum'],['S3','Temel cümleleri kurabiliyorum','A1, 2. kısım'],['S4','Günlük konuşmayı anlıyorum','A2 bölümü'],['X','İleri seviyeyim','İleri+: B1–C2 konuları']];
+const opts=[['S1','Sıfırdan başla','Giriş bölümü: hiç Almanca bilmiyorum'],['S2','Biraz biliyorum','A1, 1. kısım: selamlaşma ve temel kelimeleri biliyorum'],['S3','Temel cümleleri kurabiliyorum','A1, 2. kısım'],['S4','Günlük konuşmayı anlıyorum','A2 bölümü'],['S5','Orta seviyeyim','B1 bölümü: kendimi rahat ifade edebiliyorum'],['S7','İyi seviyeyim','B2 bölümü: tartışabiliyor, haber okuyabiliyorum']];
 m.innerHTML=`<div class="mbox"><div style="display:flex;gap:12px;align-items:center">${brezi('wow')}<div><h2 style="font-size:26px">Hallo! Ben Brezi.</h2><p class="note" style="margin:4px 0 0">Nereden başlayalım? Bölümler arasında istediğin zaman geçebilirsin.</p></div></div><div class="lvpick">${opts.map(([k,t,d])=>`<button data-onb="${k}" style="--lc:${LC[k]}"><i>${LEVELS.find(l=>l.k===k).n}</i><span><b>${esc(t)}</b><small>${esc(d)}</small></span></button>`).join('')}</div>${SB&&!USER?`<details style="margin-top:16px"><summary class="note" style="font-weight:700">Zaten hesabın var mı? Giriş yap</summary>${authForm()}</details>`:''}</div>`}
 
 /* ---------- chat ---------- */
@@ -324,7 +322,7 @@ const SCEN=[
 ['C2','dialect','Bavyera kahvesi','Lehçeyle tanış','Du bist ein älterer Mann aus Bayern, sprichst leicht bairisch gefärbt, aber verständlich, und erklärst Dialektwörter, wenn gefragt.'],
 ['all','free','Serbest sohbet','Seviyende istediğin konu','Du bist ein geduldiger Gesprächspartner. Sprich über ein Thema, das der Lernende wählt.']];
 let chat={s:null,lv:null,msgs:[],busy:false,err:''};
-const chatLv=()=>st.level==='X'?'C1':CEFR[st.level];
+const chatLv=()=>CEFR[st.level];
 function instr(sc,lv){return `Rolle: ${sc[4]}\nDer Lernende spricht Türkisch und lernt Deutsch, Niveau ${lv}. ${LVRULE[lv]} Stelle eine Frage, damit das Gespräch weitergeht.\nAntworte IMMER in genau diesem Format, drei Zeilen, ohne Markdown:\nDE: <deine Antwort auf Deutsch>\nTR: <türkische Übersetzung>\nNOT: <wenn die letzte Nachricht des Lernenden Fehler hatte: kurze Korrektur auf Türkisch mit der richtigen deutschen Form; sonst leer>`}
 function parse(t){const g=k=>{const m=t.match(new RegExp('^\\s*'+k+':\\s*(.*)$','mi'));return m?m[1].trim():''};const de=g('DE');return {de:de||t.trim(),tr:g('TR'),fix:g('NOT')}}
 function chatV(){if(!hasAI())return `<div class="wrap"><div class="head"><h1>Sohbet</h1><p>Almanca konuşan karakterlerle rol yapma sohbeti.</p></div><div class="empty" style="margin-top:12px">${brezi()}<br>Sohbet için Profil sekmesinden bir Anthropic API anahtarı ekle.<div class="row2" style="justify-content:center"><button class="go" data-tab="me">Profil'e git</button></div></div></div>`;

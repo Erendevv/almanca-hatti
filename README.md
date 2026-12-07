@@ -1,10 +1,10 @@
 # Almanca Hattı
 
-Türkçe konuşanlar için A1'den C2'ye reklamsız Almanca öğrenme uygulaması. Aynı kod hem Android uygulaması (APK) hem de bilgisayarda açılan web sitesi olarak çalışır. İlerleme Supabase ile cihazlar arasında senkronlanır.
+Türkçe konuşanlar için A1'den B2'ye reklamsız Almanca öğrenme uygulaması. Aynı kod hem Android uygulaması (APK) hem de bilgisayarda açılan web sitesi olarak çalışır. İlerleme Supabase ile cihazlar arasında senkronlanır.
 
 ## İçerik
 - Duolingo Almanca kursunun bölüm yapısı ve ünite sırası (8 bölüm, 1030 ünite); cümleler ve notlar tamamen özgün
-- Şu an hazır: Giriş, A1 (2 kısım) ve A2 bölümlerinin 130 ünitesi (~2.000 ifade) + İleri+ bölümünde 32 B1–C2 ünitesi
+- Tamamı hazır: Giriş, A1, A2, B1 ve B2 bölümlerinin 1030 ünitesi (~13.000 ifade)
 - Ünite başına 6 ders + ünite sonu; günlük görevler, rozetler, kelime kartları, günlük hatırlatma bildirimi
 - Dersler: anlam seçme, cümle kurma, dinleme, yazma, konuşma, eşleştirme
 - Pratik: hata tekrarı, aralıklı tekrar, zayıf kelimeler, dinleme, konuşma, efsane test
