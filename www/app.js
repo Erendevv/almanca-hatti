@@ -58,7 +58,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 
 /* ---------- state ---------- */
 const KEY='almanca-hatti-v1';
-const DEF={v:3,xp:0,days:{},goal:20,streak:0,best:0,lastDay:null,freezes:2,units:{},items:{},mistakes:[],leg:{},rate:1,autoSpeak:true,level:'A1',onboarded:false,custom:[],gen:{},showTr:true,ts:0};
+const DEF={v:3,xp:0,days:{},goal:20,streak:0,best:0,lastDay:null,freezes:2,units:{},items:{},mistakes:[],leg:{},rate:1,autoSpeak:true,sfx:true,level:'A1',onboarded:false,custom:[],gen:{},showTr:true,ts:0};
 function migrate(s){s=Object.assign(clone(DEF),s||{});const u={};for(const [k,v] of Object.entries(s.units||{}))u[/^\d+$/.test(k)?'A1-'+k:k]=v;s.units=u;const l={};for(const k of Object.keys(s.leg||{}))l[/^\d+$/.test(k)?'A1-'+k:k]=1;s.leg=l;s.gen=s.gen||{};s.v=3;return s}
 let st=migrate(JSON.parse(lsGet(KEY,'null')));
 let note='';
@@ -113,6 +113,16 @@ rec.onresult=e=>{let inter='';for(let i=e.resultIndex;i<e.results.length;i++){co
 rec.onerror=e=>rej({code:e.error==='not-allowed'?'denied':e.error});rec.onend=()=>res(fin.trim());rec.start()})}
 finally{this.busy=false;this.rec=null}},
 stop(){try{if(NSR)NSR.stop();else if(this.rec)this.rec.stop()}catch(e){}}};
+
+/* ---------- sound effects (synthesized, no files) ---------- */
+let AC=null;
+function tone(f,t0,d,type,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,AC.currentTime+t0);g.gain.setValueAtTime(0.0001,AC.currentTime+t0);g.gain.exponentialRampToValueAtTime(vol||.18,AC.currentTime+t0+.015);g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+t0+d);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+d+.05)}
+function sfx(kind){if(!st.sfx)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+if(kind==='ok'){tone(784,0,.16,'triangle',.2);tone(1175,.09,.28,'triangle',.2)}
+else if(kind==='bad'){tone(220,0,.2,'square',.07);tone(165,.12,.32,'square',.07)}
+else if(kind==='pop'){tone(988,0,.1,'sine',.15)}
+else if(kind==='done'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.1,.3,'triangle',.18));tone(1319,.42,.5,'sine',.14)}
+else if(kind==='fail'){[392,330,262].forEach((f,i)=>tone(f,i*.14,.3,'triangle',.12))}}catch(e){}}
 
 /* ---------- AI (optional, user's own API key) ---------- */
 const aiKey=()=>lsGet('ah-key','');
@@ -211,6 +221,7 @@ ${accountCard()}
 <form class="addunit" id="keyf"><input type="password" id="akey" autocomplete="off" placeholder="${k?'Kayıtlı: '+esc(k.slice(0,10))+'…':'sk-ant-…'}"><button class="go">${k?'Değiştir':'Kaydet'}</button></form>${k?'<div class="row2"><button class="ghost" data-keytest="1">Test et</button><button class="ghost" data-keydel="1">Anahtarı sil</button><span id="keymsg" class="note"></span></div>':''}</div>
 <div class="card" style="margin-top:12px"><div style="font-weight:800;margin-bottom:8px">Günlük hedef</div><div class="chips">${[[10,'Rahat'],[20,'Normal'],[30,'Ciddi'],[50,'Yoğun']].map(([g,l])=>`<button class="chip" data-goal="${g}" aria-pressed="${st.goal===g}">${l} · ${g} XP</button>`).join('')}</div>
 <div style="font-weight:800;margin:16px 0 8px">Konuşma hızı</div><div class="chips">${[[.8,'Yavaş'],[1,'Normal'],[1.2,'Hızlı']].map(([r,l])=>`<button class="chip" data-rate="${r}" aria-pressed="${st.rate===r}">${l}</button>`).join('')}</div>
+<div style="font-weight:800;margin:16px 0 8px">Ses efektleri</div><div class="chips"><button class="chip" data-sfx="1" aria-pressed="${st.sfx}">Açık</button><button class="chip" data-sfx="0" aria-pressed="${!st.sfx}">Kapalı</button></div>
 <div style="font-weight:800;margin:16px 0 8px">Sohbette Türkçe çeviri</div><div class="chips"><button class="chip" data-showtr="1" aria-pressed="${st.showTr}">Göster</button><button class="chip" data-showtr="0" aria-pressed="${!st.showTr}">Gizle</button></div>
 <p class="note" style="margin:16px 0 0">Seri dondurma: bir gün kaçırırsan otomatik kullanılır. Her 7 günlük seride bir tane kazanırsın, en fazla 3.</p></div>
 <div class="card" style="margin-top:12px"><div style="font-weight:800">İlerlemeyi sıfırla</div>${confirmReset?'<div class="row2"><span>Tüm XP, seri ve dersler silinecek. Emin misin?</span><button class="go" style="background:var(--coral);color:#fff;box-shadow:none" data-reset="yes">Evet, sıfırla</button><button class="ghost" data-reset="no">Vazgeç</button></div>':'<div class="row2"><button class="ghost" data-reset="ask">Sıfırla</button></div>'}</div></div>`}
@@ -311,8 +322,8 @@ mic.classList.remove('on');const sp=mic.querySelector('span');if(sp)sp.textConte
 $('#skipspk').onclick=()=>{SR.stop();L.queue.splice(L.i,1);if(L.i>=L.queue.length)finish();else showEx()}}
 if(ex.type==='match'){let sel=null,left=ex.pairs.length;const tap=b=>{if(b.classList.contains('gone')||phase!=='ask')return;const sd=b.dataset.ml!=null?'l':'r',key=sd==='l'?b.dataset.ml:b.dataset.mr;if(sd==='l')say(key);
 if(!sel||sel.sd===sd){S.querySelectorAll(sd==='l'?'[data-ml]':'[data-mr]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');sel={sd,key,b};return}
-if(sel.key===key){const a=sel.b;[a,b].forEach(x=>{x.classList.add('good');x.setAttribute('aria-pressed','false')});setTimeout(()=>{a.classList.add('gone');b.classList.add('gone')},300);sel=null;if(--left===0){ex.pairs.forEach(p=>srs(p.de,true));setAns('ok')}}
-else{const a=sel.b;sel=null;[a,b].forEach(x=>{x.classList.add('bad');setTimeout(()=>{x.classList.remove('bad');x.setAttribute('aria-pressed','false')},450)});if(L.legendary){failLegend();return}L.wrong++}};
+if(sel.key===key){const a=sel.b;[a,b].forEach(x=>{x.classList.add('good');x.setAttribute('aria-pressed','false')});sfx('pop');setTimeout(()=>{a.classList.add('gone');b.classList.add('gone')},300);sel=null;if(--left===0){ex.pairs.forEach(p=>srs(p.de,true));setAns('ok')}}
+else{const a=sel.b;sel=null;sfx('bad');[a,b].forEach(x=>{x.classList.add('bad');setTimeout(()=>{x.classList.remove('bad');x.setAttribute('aria-pressed','false')},450)});if(L.legendary){failLegend();return}L.wrong++}};
 S.querySelectorAll('[data-ml],[data-mr]').forEach(b=>b.onclick=()=>tap(b))}}
 function grade(ex){const it=ex.it,g=answer||'';
 if(ex.type==='choose')return {ok:it.trs.includes(g),correct:it.tr,given:g};
@@ -324,16 +335,16 @@ function srs(de,ok){const r=st.items[de]||(st.items[de]={s:0,seen:0,due:today()}
 function check(){const ex=L.queue[L.i];if(ex.type==='match'){L.right++;next();return}const res=grade(ex);phase='shown';srs(ex.it.de,res.ok);
 $('.stage').querySelectorAll('[data-opt]').forEach(b=>{const v=ex.opts[+b.dataset.opt];if(v===res.correct)b.classList.add('good');else if(b.getAttribute('aria-pressed')==='true')b.classList.add('bad')});
 if(res.ok)L.right++;else{L.wrong++;if(!L.legendary&&!L.retried.has(L.i)){L.retried.add(L.queue.length);L.queue.push(mk(ex.type==='speak'?'type':ex.type,ex.it))}}
-if(res.ok&&ex.type!=='listen'&&ex.type!=='speak')say(ex.it.de);foot(res)}
+sfx(res.ok?'ok':'bad');if(res.ok&&ex.type!=='listen'&&ex.type!=='speak')setTimeout(()=>say(ex.it.de),st.sfx?380:0);foot(res)}
 function next(){if(L.i+1>=L.queue.length)finish();else{L.i++;showEx()}}
-function failLegend(){const again=L.restart;$('#ov').innerHTML=`<div class="ovtop"><button class="icon" id="quit" aria-label="Kapat">${I.x}</button></div><div class="stage"><div class="sum">${brezi('sad')}<h2>Hat kesildi</h2><p>Efsane modda hata hakkı yok. Bir daha deneyelim, bu sefer olacak!</p><div class="row2" style="justify-content:center;margin-top:20px"><button class="go" id="again">Yeniden dene</button><button class="ghost" id="quit2">Geri dön</button></div></div></div>`;
+function failLegend(){sfx('fail');const again=L.restart;$('#ov').innerHTML=`<div class="ovtop"><button class="icon" id="quit" aria-label="Kapat">${I.x}</button></div><div class="stage"><div class="sum">${brezi('sad')}<h2>Hat kesildi</h2><p>Efsane modda hata hakkı yok. Bir daha deneyelim, bu sefer olacak!</p><div class="row2" style="justify-content:center;margin-top:20px"><button class="go" id="again">Yeniden dene</button><button class="ghost" id="quit2">Geri dön</button></div></div></div>`;
 $('#again').onclick=()=>{closeLesson();if(again)again()};$('#quit2').onclick=closeLesson}
 function award(xp){const t=today();st.xp+=xp;st.days[t]=(st.days[t]||0)+xp;if(st.lastDay!==t){st.streak=st.lastDay===addDays(t,-1)?st.streak+1:1;st.lastDay=t;if(st.streak%7===0)st.freezes=Math.min(3,st.freezes+1);st.best=Math.max(st.best,st.streak)}note=''}
 function finish(){const ex=L,xp=10+(ex.wrong===0?5:0)+(ex.legendary?20:0);
 if(ex.unit!=null&&ex.lesson!=null&&uDone(ex.unit)===ex.lesson)st.units[ex.unit]=ex.lesson+1;
 if(ex.skipTo){const u=unitById(ex.skipTo),list=unitsOf(u.lv);for(const x of list){st.units[x.id]=Math.max(uDone(x.id),4);if(x.id===u.id)break}}
 if(ex.legUnit)st.leg[ex.legUnit]=1;award(xp);save();summary(xp,ex.right,ex.wrong,ex.t0,ex.wrong===0?'Kusursuz!':'Ders tamam!',ex.title)}
-function summary(xp,right,wrong,t0,h,title){const acc=Math.round(right/Math.max(1,right+wrong)*100),sec=Math.round((Date.now()-t0)/1000);
+function summary(xp,right,wrong,t0,h,title){sfx('done');const acc=Math.round(right/Math.max(1,right+wrong)*100),sec=Math.round((Date.now()-t0)/1000);
 $('#ov').innerHTML=`<div class="stage"><div class="sum">${brezi('wow')}<h2>${h}</h2><p>${esc(title)}<br>${st.streak} günlük seri · bugün ${todayXp()}/${st.goal} XP</p>
 <div class="sumg"><div style="--sc:#ffc93c"><b>XP</b><div class="big">+${xp}</div></div><div style="--sc:#7fd69a"><b>Doğruluk</b><div class="big">%${acc}</div></div><div style="--sc:#7cb8ff"><b>Süre</b><div class="big">${Math.floor(sec/60)}:${pad(sec%60)}</div></div></div><button class="go check" id="quit">Devam</button></div></div>`;$('#quit').focus()}
 
@@ -355,7 +366,7 @@ if(s.qi>=s.Q.length){const xp=10+(s.wrong===0?5:0);award(xp);save();summary(xp,s
 const q=s.Q[s.qi];let chosen=null;
 $('#ov').innerHTML=`<div class="ovtop"><button class="icon" id="quit" aria-label="Kapat">${I.x}</button><div class="prog"><i style="width:${(s.qi+1)/(s.Q.length+1)*100}%"></i></div></div><div class="stage"><div class="ex"><h3>${esc(q.q)}</h3><details style="margin-bottom:16px"><summary class="note">Hikayeyi tekrar gör</summary><p class="story" style="font-size:16px">${s.S.map(x=>esc(x.de)).join(' ')}</p></details><div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-qo="${k}">${esc(o)}</button>`).join('')}</div></div></div><div class="foot" id="sf"><div class="fin" style="grid-template-columns:minmax(0,1fr) auto"><div></div><button class="go check" id="qc" disabled>Kontrol et</button></div></div>`;
 $('#ov').querySelectorAll('[data-qo]').forEach(b=>b.onclick=()=>{if(chosen==='done')return;$('#ov').querySelectorAll('[data-qo]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');chosen=+b.dataset.qo;$('#qc').disabled=false});
-$('#qc').onclick=()=>{const ok=chosen===q.a;ok?s.right++:s.wrong++;$('#ov').querySelectorAll('[data-qo]').forEach(b=>{const k=+b.dataset.qo;if(k===q.a)b.classList.add('good');else if(k===chosen)b.classList.add('bad')});chosen='done';
+$('#qc').onclick=()=>{const ok=chosen===q.a;ok?s.right++:s.wrong++;sfx(ok?'ok':'bad');$('#ov').querySelectorAll('[data-qo]').forEach(b=>{const k=+b.dataset.qo;if(k===q.a)b.classList.add('good');else if(k===chosen)b.classList.add('bad')});chosen='done';
 const f=$('#sf');f.className='foot '+(ok?'ok':'bad');f.innerHTML=`<div class="fin">${brezi(ok?'happy':'sad')}<div class="fb"><h4>${ok?'Doğru!':'Doğru cevap:'}</h4>${ok?'':`<p>${esc(q.opts[q.a])}</p>`}</div><button class="go check" id="qn">Devam</button></div>`;$('#qn').onclick=()=>{s.qi++;storyView()};$('#qn').focus()}}
 
 /* ---------- launchers ---------- */
@@ -384,6 +395,7 @@ if(d.leg){legendStart(d.leg);return}if(d.skip){skipStart(d.skip);return}
 if(d.prac){pracStart(d.prac);return}
 if(d.goal){st.goal=+d.goal;save();render();return}if(d.rate){st.rate=+d.rate;save();render();say('Guten Tag!');return}
 if(d.showtr){st.showTr=d.showtr==='1';save();render();return}
+if(d.sfx){st.sfx=d.sfx==='1';save();render();if(st.sfx)sfx('ok');return}
 if(d.sync){pull();return}
 if(d.logout){if(SB)await SB.auth.signOut();USER=null;sync={state:'out',at:0,msg:''};render();return}
 if(d.keydel){lsSet('ah-key','');try{localStorage.removeItem('ah-key')}catch(x){}render();return}
