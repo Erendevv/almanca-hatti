@@ -1,0 +1,8 @@
+{
+  "appId": "com.almancahatti.app",
+  "appName": "Almanca Hattı",
+  "webDir": "www",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}

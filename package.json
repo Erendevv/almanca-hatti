@@ -1,0 +1,19 @@
+{
+  "name": "almanca-hatti",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Türkçe konuşanlar için A1-C2 Almanca öğrenme uygulaması",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.3.8",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.3.8",
+    "@capacitor-community/speech-recognition": "8.0.0",
+    "@capacitor-community/text-to-speech": "8.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.3.8"
+  }
+}

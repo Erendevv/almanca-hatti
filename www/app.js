@@ -1,0 +1,404 @@
+/* Almanca Hattı — standalone app (web + Android via Capacitor) */
+(function(){
+'use strict';
+/* ---------- curriculum ---------- */
+const LEVELS=[
+{k:'A1',t:'Başlangıç',d:'Selamlaşma, kendini tanıtma, temel ihtiyaçlar',c:'#ffc93c'},
+{k:'A2',t:'Temel',d:'Günlük işler, alışveriş, geçmiş zaman',c:'#ffa26b'},
+{k:'B1',t:'Orta',d:'İş, resmi daireler, fikir belirtme',c:'#7fd69a'},
+{k:'B2',t:'İyi orta',d:'Tartışma, iş toplantısı, Passiv ve Konjunktiv',c:'#7cb8ff'},
+{k:'C1',t:'İleri',d:'Akademik ve resmi dil, müzakere, nüans',c:'#b996ff'},
+{k:'C2',t:'Ana dil seviyesi',d:'Deyimler, mizah, lehçeler, edebi dil',c:'#ff8cc0'}];
+const LC=Object.fromEntries(LEVELS.map(l=>[l.k,l.c]));
+const LN=['Temel','Kalıplar','Cümleler','Karışık tekrar'];
+const BASE=LEVELS.flatMap(l=>(window.CUR[l.k]||[]).map((u,i)=>Object.assign({id:l.k+'-'+i,lv:l.k},u)));
+const CFG=window.APP_CONFIG||{};
+const MODEL='claude-haiku-5-5';
+
+/* ---------- helpers ---------- */
+const I={
+flame:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.4-5 .2 1.7 1 2.8 2 3.2C11 8.5 11 5 12 2z"/></svg>',
+snow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>',
+bolt:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+spk:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+slow:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 16c0-4 3.5-7 8-7s8 3 8 7H3zm16-2.5c1.5 0 2.5-1 2.5-2.2S20.6 9 19.5 9.6"/><circle cx="21" cy="10" r="1.2"/></svg>',
+mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>',
+map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 3v18M6 8h8a4 4 0 0 1 4 4v9"/><circle cx="6" cy="8" r="2.2" fill="currentColor"/><circle cx="18" cy="16" r="2.2" fill="currentColor"/></svg>',
+gym:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg>',
+chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>',
+book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg>',
+me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>',
+ear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-6 0"/><path d="M10 9.5a2 2 0 0 1 4 0"/></svg>',
+redo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg>',
+clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+open:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5h7l2 2h9v12H3z"/></svg>',
+inf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 8.5c-2 0-3.5 1.6-3.5 3.5s1.5 3.5 3.5 3.5c3.5 0 6.5-7 10-7 2 0 3.5 1.6 3.5 3.5S19 15.5 17 15.5c-3.5 0-6.5-7-10-7z"/></svg>'};
+function brezi(m){m=m||'happy';const mouth=m==='sad'?'M44 71 Q50 66 56 71':'M43 67 Q50 75 57 67';
+return '<svg class="buddy" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="93" rx="28" ry="4" fill="currentColor" opacity=".08"/><path d="M50 30C30 6 2 20 7 48c4 26 32 38 43 22 11 16 39 4 43-22C98 20 70 6 50 30z" fill="var(--pretzel)" stroke="var(--pretzelEdge)" stroke-width="3"/><ellipse cx="32" cy="42" rx="10" ry="11" fill="var(--bg)" stroke="var(--pretzelEdge)" stroke-width="3"/><ellipse cx="68" cy="42" rx="10" ry="11" fill="var(--bg)" stroke="var(--pretzelEdge)" stroke-width="3"/><g fill="#fff8ea"><rect x="16" y="22" width="5" height="3" rx="1.5" transform="rotate(-30 18 23)"/><rect x="78" y="25" width="5" height="3" rx="1.5" transform="rotate(25 80 26)"/><rect x="12" y="58" width="5" height="3" rx="1.5"/><rect x="84" y="56" width="5" height="3" rx="1.5" transform="rotate(-20 86 57)"/><rect x="47" y="20" width="5" height="3" rx="1.5"/></g>'+(m==='sad'?'<path d="M40 58l6 2M60 58l-6 2" stroke="#2b2440" stroke-width="2.4" stroke-linecap="round"/>':'')+'<circle cx="43" cy="62" r="3.4" fill="#2b2440"/><circle cx="57" cy="62" r="3.4" fill="#2b2440"/><circle cx="44.2" cy="60.8" r="1.1" fill="#fff"/><circle cx="58.2" cy="60.8" r="1.1" fill="#fff"/><ellipse cx="36" cy="68" rx="4" ry="2.4" fill="#ff8c9a" opacity=".75"/><ellipse cx="64" cy="68" rx="4" ry="2.4" fill="#ff8c9a" opacity=".75"/>'+(m==='wow'?'<ellipse cx="50" cy="70" rx="3" ry="3.6" fill="#2b2440"/>':'<path d="'+mouth+'" fill="none" stroke="#2b2440" stroke-width="2.6" stroke-linecap="round"/>')+'</svg>'}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return dstr(d)};
+const dayDiff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuf(a).slice(0,n);
+const norm=s=>String(s).toLowerCase().replace(/[.,!?¿¡"'’‚‘„“”«»;:()–—-]/g,' ').replace(/ß/g,'ss').replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u').replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ı/g,'i').replace(/i̇/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ç/g,'c').replace(/\s+/g,' ').trim();
+const lev=(a,b)=>{const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
+const words=s=>s.replace(/[.,!?;:„“"]/g,'').split(/\s+/).filter(Boolean);
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ---------- state ---------- */
+const KEY='almanca-hatti-v1';
+const DEF={v:3,xp:0,days:{},goal:20,streak:0,best:0,lastDay:null,freezes:2,units:{},items:{},mistakes:[],leg:{},rate:1,autoSpeak:true,level:'A1',onboarded:false,custom:[],gen:{},showTr:true,ts:0};
+function migrate(s){s=Object.assign(clone(DEF),s||{});const u={};for(const [k,v] of Object.entries(s.units||{}))u[/^\d+$/.test(k)?'A1-'+k:k]=v;s.units=u;const l={};for(const k of Object.keys(s.leg||{}))l[/^\d+$/.test(k)?'A1-'+k:k]=1;s.leg=l;s.gen=s.gen||{};s.v=3;return s}
+let st=migrate(JSON.parse(lsGet(KEY,'null')));
+let note='';
+function save(){st.ts=Date.now();lsSet(KEY,JSON.stringify(st));schedulePush()}
+function checkStreak(){if(!st.lastDay)return;const gap=dayDiff(st.lastDay,today())-1;if(gap<=0)return;if(st.streak>0&&gap<=st.freezes){st.freezes-=gap;st.lastDay=addDays(today(),-1);note=gap+' gün kaçırdın, seri dondurma serini korudu.'}else{if(st.streak>0)note='Serin sıfırlandı. Bugün yeni bir seri başlatalım!';st.streak=0}save()}
+const todayXp=()=>st.days[today()]||0;
+
+/* ---------- merge (two devices) ---------- */
+function mergeState(a,b){const n=b.ts>a.ts?b:a,o=n===a?b:a,r=clone(n);
+r.xp=Math.max(a.xp||0,b.xp||0);
+r.days=Object.assign({},o.days);for(const [d,v] of Object.entries(n.days||{}))r.days[d]=Math.max(v,r.days[d]||0);
+r.units=Object.assign({},o.units);for(const [k,v] of Object.entries(n.units||{}))r.units[k]=Math.max(v,r.units[k]||0);
+r.leg=Object.assign({},o.leg,n.leg);r.gen=Object.assign({},o.gen,n.gen);
+r.items=clone(o.items||{});for(const [k,v] of Object.entries(n.items||{})){const p=r.items[k];if(!p||(v.seen||0)>=(p.seen||0))r.items[k]=v}
+r.mistakes=[...new Set([...(n.mistakes||[]),...(o.mistakes||[])])].filter(d=>!(r.items[d]&&r.items[d].s>=2));
+const ids=new Set((n.custom||[]).map(c=>c.id));r.custom=[...(n.custom||[]),...(o.custom||[]).filter(c=>!ids.has(c.id))];
+const la=a.lastDay||'',lb=b.lastDay||'',s=la>lb?a:lb>la?b:((a.streak||0)>=(b.streak||0)?a:b);r.streak=s.streak;r.lastDay=s.lastDay;r.freezes=s.freezes;r.best=Math.max(a.best||0,b.best||0);
+r.onboarded=a.onboarded||b.onboarded;r.ts=Math.max(a.ts||0,b.ts||0);return r}
+
+/* ---------- cloud sync (Supabase) ---------- */
+const SB=(CFG.supabaseUrl&&CFG.supabaseAnonKey&&window.supabase)?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+let USER=null,sync={state:SB?'out':'off',at:0,msg:''},pushT=null,pushing=false,pushAgain=false;
+function schedulePush(){if(!SB||!USER)return;clearTimeout(pushT);pushT=setTimeout(push,1200)}
+async function push(){if(!SB||!USER)return;if(pushing){pushAgain=true;return}pushing=true;
+try{const {error}=await SB.from('progress').upsert({user_id:USER.id,data:st,updated_at:new Date().toISOString()});if(error)throw error;sync={state:'ok',at:Date.now(),msg:''}}catch(e){sync={state:'err',at:sync.at,msg:'Kaydedilemedi, internet gelince tekrar denenecek.'}}
+pushing=false;if(pushAgain){pushAgain=false;push()}if(view==='me'&&!L)render()}
+async function pull(){if(!SB||!USER)return;try{const {data,error}=await SB.from('progress').select('data').eq('user_id',USER.id).maybeSingle();if(error)throw error;
+if(data&&data.data){const remote=migrate(data.data),merged=mergeState(st,remote);const changed=JSON.stringify(merged)!==JSON.stringify(remote);st=merged;lsSet(KEY,JSON.stringify(st));if(changed)push();else sync={state:'ok',at:Date.now(),msg:''}}else push();
+rebuild();checkStreak();if(st.onboarded)$('#modal').hidden=true;if(!L)render()}catch(e){sync={state:'err',at:sync.at,msg:'Sunucuya ulaşılamadı.'};if(!L)render()}}
+if(SB){SB.auth.onAuthStateChange((ev,session)=>{const u=session&&session.user||null;const was=USER&&USER.id;USER=u;if(u&&u.id!==was){sync.state='ok';pull()}if(!u){sync={state:'out',at:0,msg:''};if(!L)render()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&USER)pull()});window.addEventListener('online',()=>{if(USER)push()})}
+async function authDo(kind,email,pass){if(!SB)return 'Senkron ayarlanmamış.';try{if(kind==='in'){const {error}=await SB.auth.signInWithPassword({email,password:pass});if(error)throw error;return ''}
+const {data,error}=await SB.auth.signUp({email,password:pass});if(error)throw error;if(!data.session)return 'Hesap oluşturuldu. E-postana gelen bağlantıyla onayla, sonra giriş yap.';return ''}
+catch(e){const m=String(e&&e.message||e);return /Invalid login/i.test(m)?'E-posta veya şifre hatalı.':/already registered/i.test(m)?'Bu e-posta zaten kayıtlı, giriş yap.':/at least/i.test(m)?'Şifre en az 6 karakter olmalı.':/fetch|network/i.test(m)?'İnternet bağlantısı yok.':m}}
+
+/* ---------- device features ---------- */
+const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+const plug=n=>{if(!CAP)return null;try{return (CAP.registerPlugin&&CAP.registerPlugin(n))||(CAP.Plugins&&CAP.Plugins[n])||null}catch(e){return null}};
+const NTTS=NATIVE?plug('TextToSpeech'):null,NSR=NATIVE?plug('SpeechRecognition'):null;
+const hasAudio=()=>!!NTTS||('speechSynthesis' in window);
+function say(text,slow){const r=Math.max(.5,Math.min(1.5,(slow?.7:1)*st.rate));
+if(NTTS){NTTS.stop&&NTTS.stop().catch(()=>{});NTTS.speak({text,lang:'de-DE',rate:r,pitch:1,volume:1,category:'ambient'}).catch(()=>webSay(text,r));return}webSay(text,r)}
+let deVoice=null;function pickVoice(){try{const v=speechSynthesis.getVoices();deVoice=v.find(x=>/^de(-|_)DE/i.test(x.lang)&&/google|natural|neural/i.test(x.name))||v.find(x=>/^de/i.test(x.lang))||null}catch(e){}}
+if('speechSynthesis' in window){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+function webSay(text,r){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';if(deVoice)u.voice=deVoice;u.rate=r;speechSynthesis.speak(u)}catch(e){}}
+const WSR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const SR={ok:!!(NSR||WSR),busy:false,rec:null,
+async listen(onPartial){if(this.busy){this.stop();return null}this.busy=true;
+try{if(NSR){const p=await NSR.requestPermissions().catch(()=>null);if(p&&p.speechRecognition&&p.speechRecognition!=='granted')throw {code:'denied'};const r=await NSR.start({language:'de-DE',maxResults:3,partialResults:false,popup:false});return (r&&r.matches&&r.matches[0])||''}
+return await new Promise((res,rej)=>{const rec=new WSR();this.rec=rec;rec.lang='de-DE';rec.interimResults=true;rec.maxAlternatives=1;let fin='';
+rec.onresult=e=>{let inter='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else inter+=t}onPartial&&onPartial((fin+inter).trim())};
+rec.onerror=e=>rej({code:e.error==='not-allowed'?'denied':e.error});rec.onend=()=>res(fin.trim());rec.start()})}
+finally{this.busy=false;this.rec=null}},
+stop(){try{if(NSR)NSR.stop();else if(this.rec)this.rec.stop()}catch(e){}}};
+
+/* ---------- AI (optional, user's own API key) ---------- */
+const aiKey=()=>lsGet('ah-key','');
+const hasAI=()=>!!aiKey();
+async function ai(messages,{max=700,system}={}){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':aiKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(Object.assign({model:MODEL,max_tokens:max,messages:typeof messages==='string'?[{role:'user',content:messages}]:messages},system?{system}:{}))});
+if(!r.ok){const t=await r.text().catch(()=>'');throw {code:r.status===401?'auth':r.status===429?'rate_limited':r.status===400&&/credit/i.test(t)?'credit':'http',status:r.status}}const d=await r.json();return (d.content||[]).map(c=>c.text||'').join('')}
+async function aiJson(prompt,max){const t=await ai(prompt+'\nAntworte nur mit dem JSON, ohne Codeblock und ohne Text davor oder danach.',{max:max||1800});const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw {code:'invalid_json'};return JSON.parse(t.slice(a,b+1))}
+const aiErr=e=>e&&e.code==='auth'?'API anahtarı geçersiz. Profil sekmesinden kontrol et.':e&&e.code==='credit'?'API hesabında kredi kalmamış.':e&&e.code==='rate_limited'?'Çok sık istek gönderildi, biraz bekle.':'Bağlantı kurulamadı. İnterneti kontrol et.';
+
+/* ---------- catalog ---------- */
+const unitsOf=lv=>[...BASE.filter(u=>u.lv===lv),...st.custom.filter(u=>u.lv===lv).map(u=>Object.assign({d:'Senin konun',f:u.t},u))];
+const unitById=id=>BASE.find(u=>u.id===id)||st.custom.find(u=>u.id===id);
+const content=u=>u.items?{tip:u.tip,items:u.items}:st.gen[u.id]||null;
+let ALL=[],BYDE={};
+function rebuild(){ALL=[];BYDE={};for(const u of [...BASE,...st.custom]){const c=content(u);if(!c)continue;for(const [de,tr] of c.items){if(BYDE[de])continue;const trs=String(tr).split('/').map(s=>s.trim()).filter(Boolean);const it={de,tr:trs[0],trs,u:u.id,lv:u.lv};ALL.push(it);BYDE[de]=it}}}
+rebuild();
+const itemsOf=id=>ALL.filter(i=>i.u===id);
+const uDone=id=>st.units[id]||0;
+function unlocked(u){const list=unitsOf(u.lv),i=list.findIndex(x=>x.id===u.id);return i<=0||uDone(list[i-1].id)>=4}
+const lvPct=lv=>{const l=unitsOf(lv);return l.length?Math.round(l.reduce((a,u)=>a+Math.min(4,uDone(u.id)),0)/(l.length*4)*100):0};
+const LVRULE={A1:'Sehr einfache Sätze, höchstens 2 kurze Sätze, nur Präsens.',A2:'Einfache Sätze, höchstens 2 Sätze, Präsens und Perfekt.',B1:'Natürliche Alltagssprache, 2-3 Sätze, auch Nebensätze.',B2:'Natürliches Tempo, 2-3 Sätze, auch Passiv und Konjunktiv II.',C1:'Gehobene, präzise Sprache wie unter Muttersprachlern, 2-4 Sätze.',C2:'Völlig muttersprachlich mit Redewendungen, Ironie und Modalpartikeln, 2-4 Sätze.'};
+
+const genBusy={};
+async function genUnit(u){if(content(u))return true;if(!hasAI()){note='Kendi konunu hazırlamak için Profil sekmesine bir API anahtarı ekle.';render();return false}
+genBusy[u.id]=true;render();const long=['B2','C1','C2'].includes(u.lv);
+try{const r=await aiJson(`Du erstellst Lernmaterial für eine Person mit Muttersprache Türkisch, die Deutsch lernt.
+Niveau: ${u.lv} (GER). Thema: ${u.t}.
+Antworte NUR mit JSON in genau dieser Form:
+{"tip":"<Türkçe, 2-4 kısa cümlelik dilbilgisi veya kullanım notu, içinde bir Almanca örnek>","items":[{"de":"<Deutsch>","tr":["<en iyi Türkçe karşılık>","<alternatif>"]}]}
+Regeln: genau 14 items. 4 Wörter oder feste Wendungen (Nomen immer mit Artikel), 10 vollständige, natürliche Sätze typisch für Niveau ${u.lv}. Sätze höchstens ${long?16:11} Wörter. "tr": 1 bis 3 natürliche türkische Übersetzungen. Keine Anführungszeichen in den Texten, keine Klammern, keine Duplikate.`,2200);
+const seen=new Set();const items=(r&&Array.isArray(r.items)?r.items:[]).map(x=>{const de=String(x&&x.de||'').replace(/\s+/g,' ').trim();const tr=(Array.isArray(x&&x.tr)?x.tr:[x&&x.tr]).map(t=>String(t||'').replace(/\//g,',').trim()).filter(Boolean).slice(0,3);return de&&tr.length?[de,tr.join('/')]:null}).filter(x=>x&&!seen.has(x[0])&&seen.add(x[0])&&!BYDE[x[0]]);
+if(items.length<8)throw {code:'thin'};st.gen[u.id]={tip:String(r.tip||'').trim(),items};save();rebuild();delete genBusy[u.id];return true}
+catch(e){delete genBusy[u.id];note=e&&e.code==='thin'||e&&e.code==='invalid_json'?'Ders hazırlanamadı, tekrar dene.':aiErr(e);render();return false}}
+
+/* ---------- shell ---------- */
+let view='learn',wordQ='',confirmReset=false,openTip=null,newTopic='',authMsg='',authBusy=false;
+const TABS=[['learn','Öğren','map'],['practice','Pratik','gym'],['chat','Sohbet','chat'],['words','Kelimeler','book'],['me','Profil','me']];
+function nav(){const h=TABS.map(([k,l,i])=>`<button class="tab" data-tab="${k}" aria-current="${view===k}">${I[i]}<span>${l}</span></button>`).join('');$('#tabs').innerHTML=h;$('#rail').innerHTML=`<div class="brand">${brezi()}<span>Almanca Hattı</span></div>`+h;
+$('#top').innerHTML=`<div class="brand">${brezi()}<span>${st.level}</span></div><span class="stat" style="color:#f07d00" title="Günlük seri">${I.flame}${st.streak}</span><span class="stat" style="color:#3a8be0" title="Seri dondurma">${I.snow}${st.freezes}</span><span class="stat" style="color:var(--sunInk)" title="Bugünkü XP">${I.bolt}${todayXp()}</span>`}
+const GREET=[['Hallo! Schön, dass du da bist.','Merhaba! İyi ki geldin.'],["Los geht's!",'Hadi başlayalım!'],['Übung macht den Meister.','Usta olmak için pratik şart.'],['Heute lernen wir etwas Neues.','Bugün yeni bir şey öğreniyoruz.']];
+function side(){const x=todayXp(),p=Math.min(1,x/st.goal),C=2*Math.PI*44,g=GREET[new Date().getDate()%GREET.length];
+$('#side').innerHTML=`<div style="display:flex;gap:10px;align-items:flex-end">${brezi(p>=1?'wow':'happy')}<div class="bubble">${esc(g[0])}<small>${esc(g[1])}</small></div></div>
+<div class="card" style="margin-top:16px;display:flex;gap:14px;align-items:center"><svg width="104" height="104" viewBox="0 0 104 104" style="flex:none"><circle cx="52" cy="52" r="44" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="52" cy="52" r="44" fill="none" stroke="var(--sun)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 52 52)"/><text x="52" y="52" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="26" fill="var(--ink)">${x}</text><text x="52" y="72" text-anchor="middle" font-size="13" fill="var(--mute)">/ ${st.goal} XP</text></svg><div><div class="lbl">Günlük hedef</div><div style="font-weight:800">${p>=1?'Bugün tamam!':'Kalan '+(st.goal-x)+' XP'}</div></div></div>
+<div class="card" style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><div class="big" style="color:#f07d00">${st.streak}</div><div class="lbl">gün seri</div></div><div><div class="big" style="color:#3a8be0">${st.freezes}</div><div class="lbl">seri dondurma</div></div></div>
+<div class="card" style="margin-top:12px"><div style="font-weight:800">Bu hafta</div>${week()}</div>
+<div style="margin-top:12px">${syncBadge()}</div>`}
+function syncBadge(){if(sync.state==='off')return '';if(sync.state==='out')return '<span class="sync"><i></i>Giriş yapılmadı, ilerleme bu cihazda</span>';if(sync.state==='err')return '<span class="sync err"><i></i>Senkron bekliyor</span>';return `<span class="sync on"><i></i>Senkron açık${sync.at?' · '+new Date(sync.at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):''}</span>`}
+function week(){const t=today(),ds=[...Array(7)].map((_,i)=>addDays(t,i-6)),v=ds.map(d=>st.days[d]||0),m=Math.max(st.goal,...v),N=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+return `<div class="week">${ds.map((d,i)=>`<div class="bar ${d===t?'today':''} ${v[i]?'':'zero'}"><span>${v[i]||''}</span><i style="height:${Math.max(6,v[i]/m*76)}px"></i>${N[pd(d).getDay()]}</div>`).join('')}</div>`}
+function render(){nav();side();$('#main').innerHTML=({learn:learnV,practice:practiceV,chat:chatV,words:wordsV,me:meV})[view]();if(view==='chat')chatBind()}
+
+/* ---------- learn ---------- */
+function learnV(){const lv=LEVELS.find(l=>l.k===st.level)||LEVELS[0],list=unitsOf(lv.k);let curFound=false;
+const chips=`<div class="levels">${LEVELS.map(l=>`<button class="lv" data-level="${l.k}" aria-pressed="${st.level===l.k}" style="--lc:${l.c}"><i>${l.k}</i><small>%${lvPct(l.k)}</small></button>`).join('')}</div>`;
+const info=`<div class="lvinfo" style="--lc:${lv.c}"><div><h2>${lv.k} · ${esc(lv.t)}</h2><p>${esc(lv.d)}</p><div class="pbar"><i style="width:${lvPct(lv.k)}%"></i></div></div>${brezi(lvPct(lv.k)>=100?'wow':'happy')}</div>`;
+const units=list.map((u,ui)=>{const done=uDone(u.id),open=unlocked(u),complete=done>=4,c=content(u),busy=genBusy[u.id];
+const btns=[];if(c&&c.tip)btns.push(`<button class="pill" data-tip="${u.id}">${openTip===u.id?'Notu kapat':'Not'}</button>`);
+if(!open)btns.push(`<button class="pill" data-skip="${u.id}">Atla</button>`);else if(complete)btns.push(st.leg[u.id]?'<span class="pill" style="background:var(--lc);color:#2b2440">Efsane</span>':`<button class="pill" data-leg="${u.id}">Efsane ol</button>`);
+const sts=[0,1,2,3,4].map(li=>{const isT=li===4;let cls='lock';if(open){if(isT)cls=complete?'done':'lock';else if(li<done)cls='done';else if(li===done&&!curFound){cls='cur';curFound=true}}
+const label=isT?'Hat sonu':(li+1)+'. durak · '+LN[li],sub=isT?(complete?'Ünite tamam':'4 dersi bitir'):li<done?'Tamamlandı':cls==='cur'?(busy?'Brezi dersi hazırlıyor…':c?'Sıradaki durak':'İlk açılışta hazırlanır'):'Kilitli';
+const act=cls==='cur'?(busy?'<span class="spin"></span>':`<button class="go" data-start="${u.id}:${li}">Başla</button>`):cls==='done'&&!isT?`<button class="ghost" data-start="${u.id}:${li}">Tekrar</button>`:'';
+return `<div class="st ${cls} ${isT?'trophy':''}"><div class="dot">${cls==='done'?I.check:cls==='cur'?I.play:''}</div><div class="sl"><div><b>${label}</b><small>${sub}</small></div>${act}${cls==='cur'?brezi():''}</div></div>`}).join('');
+return `<section class="unit" style="--lc:${lv.c}"><div class="uhead"><div class="uno">${ui+1}</div><div><h2>${esc(u.t)}</h2><p>${esc(u.d||'')}</p></div><div class="ubtns">${btns.join('')}</div></div>${openTip===u.id&&c?`<div class="tip"><b>Brezi'nin notu</b><br>${esc(c.tip)}</div>`:''}<div class="stations">${sts}</div></section>`}).join('');
+return `<div class="wrap"><div class="head"><h1>Öğren</h1></div>${chips}${info}${note?`<p class="note" style="margin-top:12px">${esc(note)}</p>`:''}${units}
+<div class="card" style="margin-top:30px"><div style="font-weight:800">Kendi konunu ekle</div><p class="note" style="margin:2px 0 10px">${hasAI()?`Futbol, yazılım, kahve kültürü… ${lv.k} seviyesinde sana özel bir hat hazırlanır.`:'Bu özellik için Profil sekmesinden bir API anahtarı eklemen gerekiyor.'}</p><form class="addunit" id="addf"><input type="text" id="topic" maxlength="60" placeholder="Konu yaz" value="${esc(newTopic)}"><button class="go" ${hasAI()?'':'disabled'}>Ekle</button></form></div></div>`}
+
+/* ---------- practice ---------- */
+const learned=()=>ALL.filter(i=>st.items[i.de]&&st.items[i.de].seen);
+function practiceV(){const L0=learned(),due=L0.filter(i=>(st.items[i.de].due||'')<=today()),mis=st.mistakes.filter(d=>BYDE[d]);
+const cards=[['mistakes','Hatalarını tekrar et',mis.length?mis.length+' ifade seni bekliyor':'Şu an hatan yok, harika!','redo','#ff7b7f',mis.length>0],
+['due','Zamanı gelenler',due.length+' ifadenin tekrar zamanı geldi','clock','#ffc93c',due.length>0],
+['weak','Zayıf kelimeler','En az bildiğin 8 ifade','gym','#ffa26b',L0.length>=4],
+['story','Hikaye oku',hasAI()?st.level+' seviyesinde kısa hikaye ve sorular':'API anahtarı gerekiyor (Profil)','open','#b996ff',hasAI()],
+['listen','Dinleme pratiği','Duyduğunu yerleştir','ear','#7cb8ff',L0.length>=4&&hasAudio()],
+['speak','Konuşma pratiği',SR.ok?'Mikrofona Almanca söyle':'Bu tarayıcıda ses tanıma yok','mic','#7fd69a',L0.length>=4&&SR.ok],
+['legend','Efsane karışık test','Hata hakkı yok, +20 XP','star','#ff8cc0',L0.length>=8]];
+return `<div class="wrap"><div class="head"><h1>Pratik</h1><p>Öğrendiğin ${L0.length} ifadeden sana özel tekrar.</p></div>${L0.length?'':`<div class="empty" style="margin-top:12px">${brezi()}<br>Önce Öğren sekmesinden bir ders bitir, sonra burada tekrar ederiz.</div>`}<div class="grid2" style="margin-top:16px">${cards.map(([k,t,s,ic,c,on])=>`<button class="pcard" data-prac="${k}" style="--pc:${c}" ${on?'':'disabled'}><span class="pico">${I[ic]}</span><span><b>${t}</b><span>${s}</span></span></button>`).join('')}</div></div>`}
+
+/* ---------- words ---------- */
+function wordsV(){const L0=learned(),q=norm(wordQ),list=L0.filter(i=>!q||norm(i.de).includes(q)||i.trs.some(t=>norm(t).includes(q)));
+return `<div class="wrap"><div class="head"><h1>Kelime defteri</h1><p>${L0.length} / ${ALL.length} ifade öğrenildi. Çubuklar ne kadar sağlam bildiğini gösterir.</p></div><input type="search" id="wq" placeholder="Almanca veya Türkçe ara" value="${esc(wordQ)}" style="margin:10px 0">
+${L0.length?`<div>${list.slice(0,400).map(i=>{const s=st.items[i.de].s||0;return `<div class="wrow"><button class="icon" data-say="${esc(i.de)}" aria-label="Dinle">${I.spk}</button><div><b>${esc(i.de)}</b><span class="tag" style="--lc:${LC[i.lv]}">${i.lv}</span><small>${esc(i.trs.join(', '))}</small></div><div class="str">${[1,2,3,4,5].map(n=>`<i class="${s>=n?'on':''}"></i>`).join('')}</div></div>`}).join('')||'<p class="note">Eşleşen ifade yok.</p>'}</div>`:'<div class="empty">Ders bitirdikçe kelimeler burada birikir.</div>'}</div>`}
+
+/* ---------- profile ---------- */
+function accountCard(){if(!SB)return `<div class="card" style="margin-top:12px"><div style="font-weight:800">Hesap ve senkron</div><p class="note" style="margin:4px 0 0">Senkron henüz ayarlanmamış. İlerlemen bu cihazda saklanıyor.</p></div>`;
+if(USER)return `<div class="card" style="margin-top:12px"><div style="font-weight:800">Hesap ve senkron</div><p style="margin:4px 0 8px">${esc(USER.email||'')}</p>${syncBadge()}${sync.msg?`<p class="err">${esc(sync.msg)}</p>`:''}<div class="row2"><button class="ghost" data-sync="1">Şimdi senkronla</button><button class="ghost" data-logout="1">Çıkış yap</button></div></div>`;
+return `<div class="card" style="margin-top:12px"><div style="font-weight:800">Hesap ve senkron</div><p class="note" style="margin:4px 0 0">Giriş yaparsan telefon ve bilgisayarda aynı ilerlemeyi görürsün.</p>${authForm()}</div>`}
+const authForm=()=>`<form class="authf" id="authf"><input type="email" id="aemail" autocomplete="email" placeholder="E-posta" required><input type="password" id="apass" autocomplete="current-password" placeholder="Şifre (en az 6 karakter)" minlength="6" required>${authMsg?`<p class="${/oluşturuldu/.test(authMsg)?'note':'err'}" style="margin:0">${esc(authMsg)}</p>`:''}<div class="row2"><button class="go" data-auth="in" ${authBusy?'disabled':''}>Giriş yap</button><button class="ghost" data-auth="up" ${authBusy?'disabled':''}>Hesap oluştur</button>${authBusy?'<span class="spin"></span>':''}</div></form>`;
+function meV(){const tot=Object.values(st.units).reduce((a,v)=>a+Math.min(4,v),0),legs=Object.keys(st.leg).length,k=aiKey();
+return `<div class="wrap"><div class="head"><h1>Profil</h1><p>Reklam yok, can sınırı yok, tüm özellikler açık.</p></div>
+${accountCard()}
+<div class="grid2" style="margin-top:12px"><div class="card"><div class="big">${st.xp}</div><div class="lbl">toplam XP</div></div><div class="card"><div class="big" style="color:#f07d00">${st.streak}</div><div class="lbl">gün seri, en iyi ${st.best}</div></div><div class="card"><div class="big">${tot}</div><div class="lbl">ders tamamlandı</div></div><div class="card"><div class="big">${learned().length}</div><div class="lbl">ifade öğrenildi, ${legs} efsane ünite</div></div></div>
+<div class="card" style="margin-top:12px"><div style="font-weight:800">Seviyelerin</div>${LEVELS.map(l=>`<div style="display:grid;grid-template-columns:44px minmax(0,1fr) 48px;gap:10px;align-items:center;margin-top:10px;--lc:${l.c}"><b>${l.k}</b><div class="pbar" style="margin:0"><i style="width:${lvPct(l.k)}%"></i></div><span class="note" style="text-align:right">%${lvPct(l.k)}</span></div>`).join('')}</div>
+<div class="card" style="margin-top:12px"><div style="font-weight:800">Haftalık XP</div>${week()}</div>
+<div class="card" style="margin-top:12px"><div style="font-weight:800">Yapay zeka özellikleri</div><p class="note" style="margin:4px 0 10px">Sohbet, cevap açıklama, hikayeler ve kendi konunu ekleme için Anthropic API anahtarı (console.anthropic.com). Anahtar sadece bu cihazda saklanır.</p>
+<form class="addunit" id="keyf"><input type="password" id="akey" autocomplete="off" placeholder="${k?'Kayıtlı: '+esc(k.slice(0,10))+'…':'sk-ant-…'}"><button class="go">${k?'Değiştir':'Kaydet'}</button></form>${k?'<div class="row2"><button class="ghost" data-keytest="1">Test et</button><button class="ghost" data-keydel="1">Anahtarı sil</button><span id="keymsg" class="note"></span></div>':''}</div>
+<div class="card" style="margin-top:12px"><div style="font-weight:800;margin-bottom:8px">Günlük hedef</div><div class="chips">${[[10,'Rahat'],[20,'Normal'],[30,'Ciddi'],[50,'Yoğun']].map(([g,l])=>`<button class="chip" data-goal="${g}" aria-pressed="${st.goal===g}">${l} · ${g} XP</button>`).join('')}</div>
+<div style="font-weight:800;margin:16px 0 8px">Konuşma hızı</div><div class="chips">${[[.8,'Yavaş'],[1,'Normal'],[1.2,'Hızlı']].map(([r,l])=>`<button class="chip" data-rate="${r}" aria-pressed="${st.rate===r}">${l}</button>`).join('')}</div>
+<div style="font-weight:800;margin:16px 0 8px">Sohbette Türkçe çeviri</div><div class="chips"><button class="chip" data-showtr="1" aria-pressed="${st.showTr}">Göster</button><button class="chip" data-showtr="0" aria-pressed="${!st.showTr}">Gizle</button></div>
+<p class="note" style="margin:16px 0 0">Seri dondurma: bir gün kaçırırsan otomatik kullanılır. Her 7 günlük seride bir tane kazanırsın, en fazla 3.</p></div>
+<div class="card" style="margin-top:12px"><div style="font-weight:800">İlerlemeyi sıfırla</div>${confirmReset?'<div class="row2"><span>Tüm XP, seri ve dersler silinecek. Emin misin?</span><button class="go" style="background:var(--coral);color:#fff;box-shadow:none" data-reset="yes">Evet, sıfırla</button><button class="ghost" data-reset="no">Vazgeç</button></div>':'<div class="row2"><button class="ghost" data-reset="ask">Sıfırla</button></div>'}</div></div>`}
+
+/* ---------- onboarding ---------- */
+function onboard(){if(st.onboarded||!$('#ov').hidden)return;const m=$('#modal');m.hidden=false;
+m.innerHTML=`<div class="mbox"><div style="display:flex;gap:12px;align-items:center">${brezi('wow')}<div><h2 style="font-size:26px">Hallo! Ben Brezi.</h2><p class="note" style="margin:4px 0 0">Almancan hangi seviyede? İstediğin zaman değiştirebilirsin.</p></div></div><div class="lvpick">${LEVELS.map(l=>`<button data-onb="${l.k}" style="--lc:${l.c}"><i>${l.k}</i><span><b>${esc(l.t)}</b><small>${esc(l.d)}</small></span></button>`).join('')}</div>${SB&&!USER?`<details style="margin-top:16px"><summary class="note" style="font-weight:700">Zaten hesabın var mı? Giriş yap</summary>${authForm()}</details>`:''}</div>`}
+
+/* ---------- chat ---------- */
+const SCEN=[
+['A1','cafe','Kafede','Sipariş ver, hesabı iste','Du bist Kellner in einem Café in Berlin. Der Gast möchte etwas bestellen.'],
+['A1','meet','Tanışma','Kendini tanıt','Du bist Lena, eine neue Nachbarin. Ihr lernt euch kennen: Name, Herkunft, Beruf.'],
+['A1','way','Yol sorma','İstasyonu bul','Du bist eine freundliche Passantin in München. Der Lernende fragt nach dem Weg.'],
+['A2','doctor','Doktorda','Şikayetini anlat','Du bist Hausärztin. Der Patient beschreibt seine Symptome.'],
+['A2','hotel','Otelde','Oda ayırt, sorun bildir','Du arbeitest an der Hotelrezeption.'],
+['A2','shop','Mağazada','Beden, renk, iade','Du bist Verkäufer in einem Kleidungsgeschäft.'],
+['B1','job','İş mülakatı','Kendini anlat, soru sor','Du führst ein Vorstellungsgespräch für eine Stelle als Bürokaufmann oder Bürokauffrau.'],
+['B1','amt','Bürgeramt','Adres kaydı yaptır','Du bist Sachbearbeiter im Bürgeramt. Es geht um die Anmeldung einer neuen Wohnung.'],
+['B1','complain','Şikayet','Bozuk ürünü iade et','Du bist im Kundenservice eines Elektronikgeschäfts. Der Kunde hat ein defektes Gerät.'],
+['B2','wg','Ev arkadaşı','Ev kuralları tartışması','Du bist Mitbewohner in einer WG und ärgerst dich über den Putzplan. Ihr diskutiert eine Lösung.'],
+['B2','meeting','İş toplantısı','Proje planı, itiraz','Du leitest ein Teammeeting über einen verspäteten Projektplan.'],
+['B2','debate','Homeoffice tartışması','Fikrini savun','Du diskutierst sachlich über Vor- und Nachteile von Homeoffice und vertrittst die Gegenposition.'],
+['C1','salary','Maaş pazarlığı','Müzakere et','Du bist Personalleiterin und verhandelst mit dem Lernenden über sein Gehalt.'],
+['C1','uni','Akademik soru-cevap','Sunumunu savun','Du bist Professor und stellst kritische Fragen zu einer Präsentation des Lernenden.'],
+['C1','press','Basın röportajı','Röportaj ver','Du bist Journalistin einer großen Zeitung und interviewst den Lernenden über sein Startup.'],
+['C2','philo','Felsefe akşamı','Soyut konular','Du bist ein belesener Gesprächspartner bei einem philosophischen Abend und sprichst über Freiheit und Verantwortung.'],
+['C2','satire','Mizah ve ironi','Esprili sohbet','Du bist ein ironischer Berliner Kabarettist und unterhältst dich witzig und mit Wortspielen.'],
+['C2','dialect','Bavyera kahvesi','Lehçeyle tanış','Du bist ein älterer Mann aus Bayern, sprichst leicht bairisch gefärbt, aber verständlich, und erklärst Dialektwörter, wenn gefragt.'],
+['all','free','Serbest sohbet','Seviyende istediğin konu','Du bist ein geduldiger Gesprächspartner. Sprich über ein Thema, das der Lernende wählt.']];
+let chat={s:null,lv:null,msgs:[],busy:false,err:''};
+function instr(sc,lv){return `Rolle: ${sc[4]}\nDer Lernende spricht Türkisch und lernt Deutsch, Niveau ${lv}. ${LVRULE[lv]} Stelle eine Frage, damit das Gespräch weitergeht.\nAntworte IMMER in genau diesem Format, drei Zeilen, ohne Markdown:\nDE: <deine Antwort auf Deutsch>\nTR: <türkische Übersetzung>\nNOT: <wenn die letzte Nachricht des Lernenden Fehler hatte: kurze Korrektur auf Türkisch mit der richtigen deutschen Form; sonst leer>`}
+function parse(t){const g=k=>{const m=t.match(new RegExp('^\\s*'+k+':\\s*(.*)$','mi'));return m?m[1].trim():''};const de=g('DE');return {de:de||t.trim(),tr:g('TR'),fix:g('NOT')}}
+function chatV(){if(!hasAI())return `<div class="wrap"><div class="head"><h1>Sohbet</h1><p>Almanca konuşan karakterlerle rol yapma sohbeti.</p></div><div class="empty" style="margin-top:12px">${brezi()}<br>Sohbet için Profil sekmesinden bir Anthropic API anahtarı ekle.<div class="row2" style="justify-content:center"><button class="go" data-tab="me">Profil'e git</button></div></div></div>`;
+if(!chat.s){const order=LEVELS.map(l=>l.k);const list=SCEN.filter(s=>s[0]==='all'||s[0]===st.level);const others=SCEN.filter(s=>s[0]!=='all'&&s[0]!==st.level).sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
+return `<div class="wrap"><div class="head"><h1>Sohbet</h1><p>Bir senaryo seç. Karakter ${st.level} seviyesinde konuşur, hatalarını nazikçe düzeltir.</p></div><div class="levels">${LEVELS.map(l=>`<button class="lv" data-level="${l.k}" aria-pressed="${st.level===l.k}" style="--lc:${l.c}"><i>${l.k}</i></button>`).join('')}</div>
+<div class="scen" style="margin-top:8px">${list.map(s=>`<button data-scen="${s[1]}" style="border-color:color-mix(in srgb,${LC[st.level]} 60%,var(--line))"><b>${s[2]}</b><span>${s[3]}</span></button>`).join('')}</div>
+<h3 style="font-size:19px;margin:26px 0 10px">Diğer seviyeler</h3><div class="scen">${others.map(s=>`<button data-scen="${s[1]}"><b>${s[2]} <span class="tag" style="--lc:${LC[s[0]]}">${s[0]}</span></b><span>${s[3]}</span></button>`).join('')}</div></div>`}
+const sc=SCEN.find(s=>s[1]===chat.s);
+return `<div class="wrap"><div class="head" style="display:flex;justify-content:space-between;align-items:end;gap:12px"><div><h1>${sc[2]}</h1><p>${sc[3]} · ${chat.lv}</p></div><button class="ghost" data-scen="">Bitir</button></div>
+<div class="chat" id="chatlog">${chat.msgs.slice(1).map(m=>{if(m.role!=='assistant')return `<div class="msg me">${esc(m.content)}</div>`;const p=parse(m.content);return `<div class="msg ai"><div class="row"><button class="spk sm" data-say="${esc(p.de)}" aria-label="Dinle">${I.spk}</button><div><div class="de">${esc(p.de)}</div>${p.tr&&st.showTr?`<div class="tr">${esc(p.tr)}</div>`:''}${p.fix?`<div class="fix">${esc(p.fix)}</div>`:''}</div></div></div>`}).join('')}${chat.busy?'<div class="msg ai"><span class="spin"></span></div>':''}${chat.err?`<p class="err">${esc(chat.err)}</p>`:''}</div>
+<form class="compose" id="cform"><textarea id="cin" rows="2" placeholder="Almanca yaz…"></textarea>${SR.ok?`<button type="button" class="icon" id="cmic" aria-label="Konuş" style="width:52px;height:52px">${I.mic}</button>`:''}<button class="go" ${chat.busy?'disabled':''}>Gönder</button></form>
+<label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="auto" ${st.autoSpeak?'checked':''}> Cevapları sesli oku</label></div>`}
+async function chatSend(text){const sc=SCEN.find(s=>s[1]===chat.s);if(!chat.msgs.length)chat.msgs=[{role:'user',content:instr(sc,chat.lv)+'\n\nBeginne das Gespräch.'}];else chat.msgs.push({role:'user',content:text});chat.busy=true;chat.err='';render();
+try{const t=await ai(chat.msgs,{max:400});chat.msgs.push({role:'assistant',content:t});if(st.autoSpeak)say(parse(t).de)}catch(e){chat.err=aiErr(e);if(!text)chat.msgs=[];else if(chat.msgs[chat.msgs.length-1].role==='user')chat.msgs.pop()}
+chat.busy=false;if(view==='chat'&&!L)render()}
+function chatBind(){const log=$('#chatlog');if(log&&log.lastElementChild)log.lastElementChild.scrollIntoView({block:'end'});const f=$('#cform');if(!f)return;
+f.onsubmit=e=>{e.preventDefault();const v=$('#cin').value.trim();if(!v||chat.busy)return;chatSend(v)};
+$('#cin').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();f.requestSubmit()}};
+$('#auto').onchange=e=>{st.autoSpeak=e.target.checked;save()};
+const mic=$('#cmic');if(mic)mic.onclick=async()=>{const ta=$('#cin');mic.style.background='var(--coralSoft)';try{const t=await SR.listen(p=>{ta.value=p});if(t)ta.value=t}catch(e){chat.err=e&&e.code==='denied'?'Mikrofon izni verilmedi.':'Ses tanınamadı.'}mic.style.background=''}}
+
+/* ---------- lesson engine ---------- */
+let L=null,answer=null,phase='ask',expl='';
+function lessonItems(id,li){const it=itemsOf(id),n=it.length;return li===0?it.slice(0,Math.ceil(n*.4)):li===1?it.slice(Math.floor(n*.3),Math.ceil(n*.7)):li===2?it.slice(Math.floor(n*.6)):it}
+function buildQueue(items,n,only){const ex=[],types=only?[only]:['choose','build','build','rchoose','type'].concat(hasAudio()?['listen','listen']:[]).concat(SR.ok?['speak']:[]);
+const src=shuf(items);for(let k=0;k<n;k++){const it=src[k%src.length];let t=types[Math.floor(Math.random()*types.length)];if(t==='build'&&words(it.de).length<2&&!only)t='type';ex.push(mk(t,it))}
+if(!only&&items.length>=4)ex.splice(Math.min(3,ex.length),0,{type:'match',pairs:pick(items,Math.min(5,items.length))});return ex}
+function mk(type,it){const others=ALL.filter(o=>o.de!==it.de),near=others.filter(o=>o.u===it.u),dis=pick(near.length>=3?near:others,3);
+if(type==='choose')return {type,it,opts:shuf([it.tr,...dis.map(d=>d.tr)])};
+if(type==='rchoose')return {type,it,opts:shuf([it.de,...dis.map(d=>d.de)])};
+if(type==='build'||type==='listen'){const w=words(it.de),extra=pick([...new Set(others.filter(o=>o.lv===it.lv).flatMap(o=>words(o.de)))].filter(x=>!w.includes(x)),Math.max(2,Math.min(5,Math.ceil(w.length/2))));return {type,it,tiles:shuf([...w,...extra])}}
+return {type,it}}
+function lockScroll(on){document.body.style.overflow=on?'hidden':''}
+function startLesson(o){L=Object.assign({i:0,wrong:0,right:0,retried:new Set(),t0:Date.now()},o);$('#ov').hidden=false;lockScroll(true);showEx()}
+function closeLesson(){$('#ov').hidden=true;lockScroll(false);L=null;SR.stop();render()}
+const optsH=ex=>`<div class="opts">${ex.opts.map((o,k)=>`<button class="opt" data-opt="${k}">${esc(o)}</button>`).join('')}</div>`;
+const tilesH=ex=>`<div class="answer" id="ans"></div><div class="bank">${ex.tiles.map((w,k)=>`<button class="tile" data-tile="${k}">${esc(w)}</button>`).join('')}</div>`;
+function showEx(){const ex=L.queue[L.i],it=ex.it;answer=null;phase='ask';expl='';
+const bub=(txt,de)=>`<div class="prompt">${brezi()}<div class="say">${de?`<button class="spk sm" data-say="${esc(de)}" aria-label="Dinle">${I.spk}</button>`:''}<span>${esc(txt)}</span></div></div>`;
+const body=ex.type==='choose'?`<h3>Bu ne demek?</h3>${bub(it.de,it.de)}${optsH(ex)}`
+:ex.type==='rchoose'?`<h3>Almancası hangisi?</h3>${bub(it.tr)}${optsH(ex)}`
+:ex.type==='build'?`<h3>Almancaya çevir</h3>${bub(it.tr)}${tilesH(ex)}`
+:ex.type==='listen'?`<h3>Duyduğunu yerleştir</h3><div class="prompt">${brezi('wow')}<button class="spk" data-say="${esc(it.de)}" aria-label="Dinle">${I.spk}</button><button class="spk sm slow" data-slow="${esc(it.de)}" aria-label="Yavaş dinle">${I.slow}</button></div>${tilesH(ex)}`
+:ex.type==='type'?`<h3>Almanca yaz</h3>${bub(it.tr)}<textarea id="tin" rows="3" placeholder="Almanca cevabın" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p class="note">ä, ö, ü, ß yerine ae, oe, ue, ss yazabilirsin.</p>`
+:ex.type==='speak'?`<h3>Yüksek sesle söyle</h3>${bub(it.de,it.de)}<button class="mic" id="mic">${I.mic}<span>Konuşmak için dokun</span></button><div class="heard" id="heard"></div><button class="ghost" id="skipspk" style="margin-top:10px">Şu an konuşamıyorum</button>`
+:`<h3>Eşleştir</h3><div class="match">${(()=>{const A=shuf(ex.pairs),B=shuf(ex.pairs);return A.map((p,k)=>`<button class="opt" data-ml="${esc(p.de)}">${esc(p.de)}</button><button class="opt" data-mr="${esc(B[k].de)}">${esc(B[k].tr)}</button>`).join('')})()}</div>`;
+$('#ov').innerHTML=`<div class="ovtop"><button class="icon" id="quit" aria-label="Kapat">${I.x}</button><div class="prog"><i style="width:${L.i/L.queue.length*100}%"></i></div>${L.legendary?`<span class="inf" style="color:#c060a0">${I.star}Efsane</span>`:`<span class="inf" title="Sınırsız can">${I.inf}</span>`}</div><div class="stage"><div class="ex">${body}</div></div><div class="foot" id="foot"></div>`;
+foot();bindEx(ex);if(ex.type==='listen'||(ex.type==='choose'&&st.autoSpeak))setTimeout(()=>say(it.de),250)}
+function foot(res){const f=$('#foot'),ex=L.queue[L.i];
+if(phase==='ask'){f.className='foot';f.innerHTML=`<div class="fin" style="grid-template-columns:minmax(0,1fr) auto"><div></div><button class="go check" id="chk" ${answer?'':'disabled'}>${ex.type==='match'?'Devam':'Kontrol et'}</button></div>`;$('#chk').onclick=check;return}
+const ok=res.ok;f.className='foot '+(ok?'ok':'bad');
+f.innerHTML=`<div class="fin">${brezi(ok?'happy':'sad')}<div class="fb"><h4>${ok?(res.near?'Neredeyse!':['Harika!','Doğru!','Süpersin!','Sehr gut!'][Math.floor(Math.random()*4)]):'Doğru cevap:'}</h4>${!ok||res.near?`<p>${esc(res.correct)}</p>`:''}${res.near?'<p class="note">Küçük bir yazım hatası vardı, doğru saydım.</p>':''}<div class="fbtools">${ex.it?`<button data-say="${esc(ex.it.de)}">Dinle</button>`:''}${hasAI()&&ex.it?'<button id="explain">Cevabımı açıkla</button>':''}</div></div><button class="go check" id="next">Devam</button>${expl?'<div class="explain" id="expl"></div>':''}</div>`;
+if(expl)$('#expl').textContent=expl;$('#next').onclick=L.legendary&&!ok?failLegend:next;$('#next').focus();
+const eb=$('#explain');if(eb)eb.onclick=()=>explain(ex,res)}
+async function explain(ex,res){expl='Brezi düşünüyor…';foot(res);const t={choose:'Almanca → Türkçe anlam seçme',rchoose:'Türkçe → Almanca seçme',build:'Türkçe cümleyi Almanca kelimelerle kurma',listen:'Dinleyip Almanca cümleyi kurma',type:'Türkçe cümleyi Almanca yazma',speak:'Almanca cümleyi sesli söyleme'}[ex.type];
+try{expl=(await ai(`Sen Türkçe konuşan bir öğrenciye Almanca öğreten sabırlı ve sıcak bir öğretmensin.\nSeviye: ${ex.it.lv}\nAlıştırma türü: ${t}\nAlmanca ifade: ${ex.it.de}\nTürkçe anlamı: ${ex.it.trs.join(' / ')}\nÖğrencinin cevabı: ${res.given||'(boş)'}\nSonuç: ${res.ok?'doğru':'yanlış'}\nTürkçe olarak en fazla 4 kısa cümleyle açıkla: cevap neden ${res.ok?'doğru':'yanlış'}, ilgili dilbilgisi kuralı (artikel, hal ekleri, fiil çekimi, kelime sırası vb.) ve akılda kalıcı bir ipucu. Markdown, madde işareti veya başlık kullanma.`,{max:400})).trim()}catch(e){expl=aiErr(e)}
+if(L&&phase==='shown'&&L.queue[L.i]===ex)foot(res)}
+function setAns(v){answer=v;const b=$('#chk');if(b)b.disabled=!v}
+function bindEx(ex){const S=$('.stage');
+S.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{if(phase!=='ask')return;S.querySelectorAll('[data-opt]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');setAns(ex.opts[+b.dataset.opt])});
+if(ex.tiles){const chosen=[];const draw=()=>{const a=$('#ans');a.innerHTML=chosen.map((k,j)=>`<button class="tile" data-back="${j}">${esc(ex.tiles[k])}</button>`).join('');S.querySelectorAll('[data-tile]').forEach(b=>b.classList.toggle('used',chosen.includes(+b.dataset.tile)));a.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{if(phase!=='ask')return;chosen.splice(+b.dataset.back,1);draw()});setAns(chosen.length?chosen.map(k=>ex.tiles[k]).join(' '):null)};
+S.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{if(phase!=='ask')return;chosen.push(+b.dataset.tile);draw()})}
+const tin=$('#tin');if(tin){tin.oninput=()=>setAns(tin.value.trim()||null);tin.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(phase==='ask'&&answer)check();else if(phase==='shown')$('#next').click()}};setTimeout(()=>tin.focus(),50)}
+const mic=$('#mic');if(mic){const h=$('#heard');
+mic.onclick=async()=>{if(phase!=='ask')return;if(SR.busy){SR.stop();return}h.textContent='';setAns(null);mic.classList.add('on');mic.querySelector('span').textContent='Dinliyorum…';
+try{const t=await SR.listen(p=>{h.textContent=p});if(t){h.textContent=t;setAns(t)}}catch(e){h.textContent=e&&e.code==='denied'?'Mikrofon izni verilmedi.':'Ses tanınamadı, tekrar dene.'}
+mic.classList.remove('on');const sp=mic.querySelector('span');if(sp)sp.textContent=answer?'Tekrar söyle':'Konuşmak için dokun'};
+$('#skipspk').onclick=()=>{SR.stop();L.queue.splice(L.i,1);if(L.i>=L.queue.length)finish();else showEx()}}
+if(ex.type==='match'){let sel=null,left=ex.pairs.length;const tap=b=>{if(b.classList.contains('gone')||phase!=='ask')return;const sd=b.dataset.ml!=null?'l':'r',key=sd==='l'?b.dataset.ml:b.dataset.mr;if(sd==='l')say(key);
+if(!sel||sel.sd===sd){S.querySelectorAll(sd==='l'?'[data-ml]':'[data-mr]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');sel={sd,key,b};return}
+if(sel.key===key){const a=sel.b;[a,b].forEach(x=>{x.classList.add('good');x.setAttribute('aria-pressed','false')});setTimeout(()=>{a.classList.add('gone');b.classList.add('gone')},300);sel=null;if(--left===0){ex.pairs.forEach(p=>srs(p.de,true));setAns('ok')}}
+else{const a=sel.b;sel=null;[a,b].forEach(x=>{x.classList.add('bad');setTimeout(()=>{x.classList.remove('bad');x.setAttribute('aria-pressed','false')},450)});if(L.legendary){failLegend();return}L.wrong++}};
+S.querySelectorAll('[data-ml],[data-mr]').forEach(b=>b.onclick=()=>tap(b))}}
+function grade(ex){const it=ex.it,g=answer||'';
+if(ex.type==='choose')return {ok:it.trs.includes(g),correct:it.tr,given:g};
+if(ex.type==='rchoose')return {ok:g===it.de,correct:it.de,given:g};
+const a=norm(g),b=norm(it.de);
+if(ex.type==='speak'){const sim=1-lev(a,b)/Math.max(a.length,b.length,1);return {ok:sim>=.72,near:sim<1&&sim>=.72,correct:it.de,given:g}}
+if(a===b)return {ok:true,correct:it.de,given:g};const d=lev(a,b);if(ex.type==='type'&&b.length>4&&d<=Math.max(1,Math.floor(b.length/18)))return {ok:true,near:true,correct:it.de,given:g};return {ok:false,correct:it.de,given:g}}
+function srs(de,ok){const r=st.items[de]||(st.items[de]={s:0,seen:0,due:today()});r.seen++;if(ok){r.s=Math.min(5,(r.s||0)+1);const k=st.mistakes.indexOf(de);if(k>=0&&r.s>=2)st.mistakes.splice(k,1)}else{r.s=Math.max(0,(r.s||0)-1);if(!st.mistakes.includes(de))st.mistakes.push(de)}r.due=addDays(today(),[0,1,2,4,7,14][r.s])}
+function check(){const ex=L.queue[L.i];if(ex.type==='match'){L.right++;next();return}const res=grade(ex);phase='shown';srs(ex.it.de,res.ok);
+$('.stage').querySelectorAll('[data-opt]').forEach(b=>{const v=ex.opts[+b.dataset.opt];if(v===res.correct)b.classList.add('good');else if(b.getAttribute('aria-pressed')==='true')b.classList.add('bad')});
+if(res.ok)L.right++;else{L.wrong++;if(!L.legendary&&!L.retried.has(L.i)){L.retried.add(L.queue.length);L.queue.push(mk(ex.type==='speak'?'type':ex.type,ex.it))}}
+if(res.ok&&ex.type!=='listen'&&ex.type!=='speak')say(ex.it.de);foot(res)}
+function next(){if(L.i+1>=L.queue.length)finish();else{L.i++;showEx()}}
+function failLegend(){const again=L.restart;$('#ov').innerHTML=`<div class="ovtop"><button class="icon" id="quit" aria-label="Kapat">${I.x}</button></div><div class="stage"><div class="sum">${brezi('sad')}<h2>Hat kesildi</h2><p>Efsane modda hata hakkı yok. Bir daha deneyelim, bu sefer olacak!</p><div class="row2" style="justify-content:center;margin-top:20px"><button class="go" id="again">Yeniden dene</button><button class="ghost" id="quit2">Geri dön</button></div></div></div>`;
+$('#again').onclick=()=>{closeLesson();if(again)again()};$('#quit2').onclick=closeLesson}
+function award(xp){const t=today();st.xp+=xp;st.days[t]=(st.days[t]||0)+xp;if(st.lastDay!==t){st.streak=st.lastDay===addDays(t,-1)?st.streak+1:1;st.lastDay=t;if(st.streak%7===0)st.freezes=Math.min(3,st.freezes+1);st.best=Math.max(st.best,st.streak)}note=''}
+function finish(){const ex=L,xp=10+(ex.wrong===0?5:0)+(ex.legendary?20:0);
+if(ex.unit!=null&&ex.lesson!=null&&uDone(ex.unit)===ex.lesson)st.units[ex.unit]=ex.lesson+1;
+if(ex.skipTo){const u=unitById(ex.skipTo),list=unitsOf(u.lv);for(const x of list){st.units[x.id]=Math.max(uDone(x.id),4);if(x.id===u.id)break}}
+if(ex.legUnit)st.leg[ex.legUnit]=1;award(xp);save();summary(xp,ex.right,ex.wrong,ex.t0,ex.wrong===0?'Kusursuz!':'Ders tamam!',ex.title)}
+function summary(xp,right,wrong,t0,h,title){const acc=Math.round(right/Math.max(1,right+wrong)*100),sec=Math.round((Date.now()-t0)/1000);
+$('#ov').innerHTML=`<div class="stage"><div class="sum">${brezi('wow')}<h2>${h}</h2><p>${esc(title)}<br>${st.streak} günlük seri · bugün ${todayXp()}/${st.goal} XP</p>
+<div class="sumg"><div style="--sc:#ffc93c"><b>XP</b><div class="big">+${xp}</div></div><div style="--sc:#7fd69a"><b>Doğruluk</b><div class="big">%${acc}</div></div><div style="--sc:#7cb8ff"><b>Süre</b><div class="big">${Math.floor(sec/60)}:${pad(sec%60)}</div></div></div><button class="go check" id="quit">Devam</button></div></div>`;$('#quit').focus()}
+
+/* ---------- stories ---------- */
+async function storyStart(){const lv=st.level;$('#ov').hidden=false;lockScroll(true);L={story:true};
+$('#ov').innerHTML=`<div class="ovtop"><button class="icon" id="quit" aria-label="Kapat">${I.x}</button></div><div class="stage"><div class="sum">${brezi('wow')}<h2>Hikaye yazılıyor</h2><p><span class="spin"></span> ${lv} seviyesinde kısa bir hikaye hazırlanıyor…</p></div></div>`;
+const known=learned().filter(i=>i.lv===lv).slice(-12).map(i=>i.de).join('; ');
+try{const r=await aiJson(`Schreibe eine kurze, lebendige Alltagsgeschichte auf Deutsch für Lernende auf Niveau ${lv} (GER). ${LVRULE[lv]} 7 bis 10 Sätze insgesamt. ${known?'Baue wenn möglich einige dieser bekannten Ausdrücke ein: '+known+'.':''}
+Antworte NUR mit JSON: {"title":"<deutscher Titel>","sentences":[{"de":"<Satz>","tr":"<türkische Übersetzung>"}],"questions":[{"q":"<Türkçe soru>","opts":["<A>","<B>","<C>","<D>"],"a":<Index der richtigen Antwort 0-3>}]}
+Genau 3 Verständnisfragen auf Türkisch, Antworten auf Türkisch.`,2500);
+const S=(r.sentences||[]).filter(s=>s&&s.de),Q=(r.questions||[]).filter(q=>q&&Array.isArray(q.opts)&&q.opts.length>=2&&Number.isInteger(q.a)&&q.a>=0&&q.a<q.opts.length);if(!S.length)throw {code:'invalid_json'};
+if(!L||!L.story)return;Object.assign(L,{S,Q,title:String(r.title||'Geschichte'),qi:-1,right:0,wrong:0,t0:Date.now(),showTr:false});storyView()}
+catch(e){if(L&&L.story)$('#ov').innerHTML=`<div class="ovtop"><button class="icon" id="quit" aria-label="Kapat">${I.x}</button></div><div class="stage"><div class="sum">${brezi('sad')}<h2>Hikaye gelmedi</h2><p>${esc(e&&e.code==='invalid_json'?'Bir sorun oldu, tekrar dene.':aiErr(e))}</p></div></div>`}}
+function storyView(){const s=L;if(s.qi<0){
+$('#ov').innerHTML=`<div class="ovtop"><button class="icon" id="quit" aria-label="Kapat">${I.x}</button><div class="prog"><i style="width:10%"></i></div></div><div class="stage"><div class="ex"><h3>${esc(s.title)}</h3><div class="row2" style="margin:-6px 0 16px"><button class="spk sm" id="sayall" aria-label="Tümünü dinle">${I.spk}</button><button class="ghost" id="trt">${s.showTr?'Çeviriyi gizle':'Çeviriyi göster'}</button><span class="note">Bir cümleye dokun, dinle.</span></div><div class="story">${s.S.map((x,k)=>`<span data-sent="${k}">${esc(x.de)}</span> `).join('')}</div>${s.showTr?`<div class="storytr">${s.S.map(x=>esc(x.tr||'')).join(' ')}</div>`:''}</div></div><div class="foot"><div class="fin" style="grid-template-columns:minmax(0,1fr) auto"><div></div><button class="go check" id="toq">Sorulara geç</button></div></div>`;
+$('#ov').querySelectorAll('[data-sent]').forEach(b=>b.onclick=()=>say(s.S[+b.dataset.sent].de));
+$('#sayall').onclick=()=>say(s.S.map(x=>x.de).join(' '));$('#trt').onclick=()=>{s.showTr=!s.showTr;storyView()};$('#toq').onclick=()=>{s.qi=0;storyView()};return}
+if(s.qi>=s.Q.length){const xp=10+(s.wrong===0?5:0);award(xp);save();summary(xp,s.right,s.wrong,s.t0,'Hikaye bitti!',s.title);return}
+const q=s.Q[s.qi];let chosen=null;
+$('#ov').innerHTML=`<div class="ovtop"><button class="icon" id="quit" aria-label="Kapat">${I.x}</button><div class="prog"><i style="width:${(s.qi+1)/(s.Q.length+1)*100}%"></i></div></div><div class="stage"><div class="ex"><h3>${esc(q.q)}</h3><details style="margin-bottom:16px"><summary class="note">Hikayeyi tekrar gör</summary><p class="story" style="font-size:16px">${s.S.map(x=>esc(x.de)).join(' ')}</p></details><div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-qo="${k}">${esc(o)}</button>`).join('')}</div></div></div><div class="foot" id="sf"><div class="fin" style="grid-template-columns:minmax(0,1fr) auto"><div></div><button class="go check" id="qc" disabled>Kontrol et</button></div></div>`;
+$('#ov').querySelectorAll('[data-qo]').forEach(b=>b.onclick=()=>{if(chosen==='done')return;$('#ov').querySelectorAll('[data-qo]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');chosen=+b.dataset.qo;$('#qc').disabled=false});
+$('#qc').onclick=()=>{const ok=chosen===q.a;ok?s.right++:s.wrong++;$('#ov').querySelectorAll('[data-qo]').forEach(b=>{const k=+b.dataset.qo;if(k===q.a)b.classList.add('good');else if(k===chosen)b.classList.add('bad')});chosen='done';
+const f=$('#sf');f.className='foot '+(ok?'ok':'bad');f.innerHTML=`<div class="fin">${brezi(ok?'happy':'sad')}<div class="fb"><h4>${ok?'Doğru!':'Doğru cevap:'}</h4>${ok?'':`<p>${esc(q.opts[q.a])}</p>`}</div><button class="go check" id="qn">Devam</button></div>`;$('#qn').onclick=()=>{s.qi++;storyView()};$('#qn').focus()}}
+
+/* ---------- launchers ---------- */
+async function lessonStart(id,li){const u=unitById(id);if(!content(u)&&!(await genUnit(u)))return;render();const it=lessonItems(id,li);if(!it.length)return;startLesson({queue:buildQueue(it,li===3?11:9),unit:id,lesson:li,title:u.t+' · '+LN[li]})}
+async function legendStart(id){const u=unitById(id);if(!content(u)&&!(await genUnit(u)))return;const go=()=>startLesson({queue:buildQueue(itemsOf(id),12),legendary:true,legUnit:id,title:u.t+' · Efsane',restart:go});go()}
+async function skipStart(id){const u=unitById(id);if(!content(u)&&!(await genUnit(u)))return;render();const go=()=>startLesson({queue:buildQueue(itemsOf(id),12),legendary:true,skipTo:id,title:u.t+' · Atlama testi',restart:go});go()}
+function pracStart(k){if(k==='story'){storyStart();return}const Lr=learned();let items,only=null,n=10,title='Pratik';
+if(k==='mistakes'){items=st.mistakes.map(d=>BYDE[d]).filter(Boolean);title='Hata tekrarı'}
+else if(k==='due'){items=Lr.filter(i=>(st.items[i.de].due||'')<=today());title='Zamanı gelenler'}
+else if(k==='weak'){items=Lr.slice().sort((a,b)=>(st.items[a.de].s||0)-(st.items[b.de].s||0)).slice(0,8);title='Zayıf kelimeler'}
+else if(k==='listen'){items=Lr;only='listen';title='Dinleme pratiği'}
+else if(k==='speak'){items=Lr;only='speak';n=6;title='Konuşma pratiği'}
+else if(k==='legend'){const go=()=>startLesson({queue:buildQueue(Lr,12),legendary:true,title:'Efsane karışık test',restart:go});go();return}
+if(!items.length)return;startLesson({queue:buildQueue(items,Math.min(n,Math.max(5,items.length)),only),title})}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.say!=null){say(d.say);return}if(d.slow!=null){say(d.slow,true);return}
+if(b.id==='quit'||b.id==='quit2'){closeLesson();return}
+if(d.onb){st.level=d.onb;st.onboarded=true;save();$('#modal').hidden=true;render();return}
+if(d.tab){view=d.tab;confirmReset=false;$('#modal').hidden=true;render();scrollTo(0,0);return}
+if(d.level){st.level=d.level;note='';save();render();return}
+if(d.start){const k=d.start.lastIndexOf(':');lessonStart(d.start.slice(0,k),+d.start.slice(k+1));return}
+if(d.tip){openTip=openTip===d.tip?null:d.tip;render();return}
+if(d.leg){legendStart(d.leg);return}if(d.skip){skipStart(d.skip);return}
+if(d.prac){pracStart(d.prac);return}
+if(d.goal){st.goal=+d.goal;save();render();return}if(d.rate){st.rate=+d.rate;save();render();say('Guten Tag!');return}
+if(d.showtr){st.showTr=d.showtr==='1';save();render();return}
+if(d.sync){pull();return}
+if(d.logout){if(SB)await SB.auth.signOut();USER=null;sync={state:'out',at:0,msg:''};render();return}
+if(d.keydel){lsSet('ah-key','');try{localStorage.removeItem('ah-key')}catch(x){}render();return}
+if(d.keytest){const m=$('#keymsg');m.textContent='Deneniyor…';try{await ai('Antworte nur mit: ok',{max:5});m.textContent='Anahtar çalışıyor.'}catch(x){m.textContent=aiErr(x)}return}
+if(d.reset){if(d.reset==='ask')confirmReset=true;else if(d.reset==='no')confirmReset=false;else{st=migrate({custom:st.custom,gen:st.gen,onboarded:true,level:st.level});confirmReset=false;save()}render();return}
+if(d.scen!=null){chat={s:d.scen||null,lv:st.level,msgs:[],busy:false,err:''};render();if(d.scen)chatSend('');return}});
+document.addEventListener('submit',async e=>{const f=e.target;e.preventDefault();
+if(f.id==='addf'){const t=$('#topic').value.trim();if(!t)return;const u={id:st.level+'-c'+Date.now().toString(36),lv:st.level,t:t.slice(0,60)};st.custom.push(u);newTopic='';save();render();genUnit(u).then(ok=>{if(ok)render()});return}
+if(f.id==='keyf'){const v=$('#akey').value.trim();if(!v)return;lsSet('ah-key',v);render();return}
+if(f.id==='authf'){const kind=(e.submitter&&e.submitter.dataset.auth)||'in';const email=f.querySelector('#aemail').value.trim(),pass=f.querySelector('#apass').value;if(!email||!pass)return;authBusy=true;authMsg='';rerenderAuth();authMsg=await authDo(kind,email,pass);authBusy=false;if(!authMsg&&st.onboarded)$('#modal').hidden=true;rerenderAuth();if(!authMsg&&!$('#modal').hidden)onboardRefresh()}});
+function rerenderAuth(){if(!$('#modal').hidden)onboardRefresh();else render()}
+function onboardRefresh(){if(st.onboarded){$('#modal').hidden=true;render();return}const open=$('#modal details')&&$('#modal details').open;const em=$('#aemail')&&$('#aemail').value;$('#modal').hidden=true;onboard();const dd=$('#modal details');if(dd&&(open||authMsg||authBusy)){dd.open=true;if(em)$('#aemail').value=em}if(USER){$('#modal').querySelector('details')&&$('#modal').querySelector('details').remove()}}
+document.addEventListener('input',e=>{if(e.target.id==='wq'){wordQ=e.target.value;const p=e.target.selectionStart;render();const w=$('#wq');w.focus();w.setSelectionRange(p,p)}if(e.target.id==='topic')newTopic=e.target.value});
+document.addEventListener('keydown',e=>{if(!L||L.story||$('#ov').hidden)return;if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='BUTTON'){const b=$('#chk')||$('#next');if(b&&!b.disabled){e.preventDefault();b.click()}}if(/^[1-4]$/.test(e.key)&&phase==='ask'){const o=document.querySelectorAll('[data-opt]')[+e.key-1];if(o)o.click()}});
+const NAPP=NATIVE?plug('App'):null;if(NAPP)try{NAPP.addListener('backButton',()=>{if(!$('#modal').hidden&&st.onboarded)$('#modal').hidden=true;else if(!$('#ov').hidden)closeLesson();else if(view!=='learn'){view='learn';render()}else NAPP.exitApp()})}catch(e){}
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!NATIVE)navigator.serviceWorker.register('sw.js').catch(()=>{});
+checkStreak();render();setTimeout(onboard,400);
+})();
