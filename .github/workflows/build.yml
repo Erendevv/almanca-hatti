@@ -7,56 +7,8 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
-
-concurrency:
-  group: build
-  cancel-in-progress: true
-
-jobs:
-  apk:
+  pages-build:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-      - name: Accept Android SDK licenses
-        run: |
-          SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
-          yes | "$SDKM" --licenses > /dev/null || true
-      - run: npm ci
-      - run: npx cap sync android
-      - name: Build debug APK
-        working-directory: android
-        env:
-          VERSION_CODE: ${{ github.run_number }}
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../AlmancaHatti.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: AlmancaHatti-apk
-          path: AlmancaHatti.apk
-      - name: Publish to the "latest" release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release delete latest --yes --cleanup-tag || true
-          gh release create latest AlmancaHatti.apk --title "Almanca Hattı (son sürüm)" --notes "Derleme #${{ github.run_number }}. Telefonda bu sayfadan AlmancaHatti.apk dosyasını indirip kur." --prerelease
-
-  pages:
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
@@ -65,5 +17,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: www
+
+  pages:
+    needs: pages-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Wait for the artifact to be listed
+        run: sleep 20
       - id: deploy
         uses: actions/deploy-pages@v4
