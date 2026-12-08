@@ -158,15 +158,15 @@ async perm(){if(NSR){let p=await NSR.checkPermissions().catch(()=>null);if(!p||p
 if(!this.warm&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){try{const m=await navigator.mediaDevices.getUserMedia({audio:true});m.getTracks().forEach(t=>t.stop());this.warm=true;await sleep(250)}catch(e){if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))throw {code:'denied'}}}},
 async once(onPartial){if(NSR){try{const l=await NSR.isListening();if(l&&l.listening){await NSR.stop();await sleep(300)}}catch(e){}
 try{const r=await NSR.start({language:'de-DE',maxResults:3,partialResults:false,popup:false});return (r&&r.matches&&r.matches[0])||''}catch(e){const m=String(e&&e.message||e);if(/no match|didn.t understand|timeout|No speech/i.test(m))return '';throw {code:'native',msg:m}}}
+try{if(this.rec){this.rec.abort();this.rec=null;await sleep(200)}}catch(e){}
 return await new Promise((res,rej)=>{const rec=new WSR();this.rec=rec;rec.lang='de-DE';rec.interimResults=true;rec.maxAlternatives=1;let fin='',inter='',err=null;
 rec.onresult=e=>{inter='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else inter+=t}onPartial&&onPartial((fin+inter).trim())};
 rec.onerror=e=>{err=e.error};rec.onend=()=>{if(err==='not-allowed'||err==='service-not-allowed')rej({code:'denied'});else if(err&&err!=='no-speech'&&err!=='aborted')rej({code:err});else res((fin||inter).trim())};
-try{rec.start()}catch(e){rej({code:'start'})}})},
+try{rec.start()}catch(e){rej({code:'start',msg:String(e&&e.message||e)})}})},
 async listen(onPartial){if(this.busy){this.stop();return null}this.busy=true;this.stopped=false;
 try{stopSay();
 await this.perm();let t='';
-for(let k=0;k<2;k++){const t0=Date.now();try{t=await this.once(onPartial)}catch(e){if(e.code==='denied'||k===1)throw e;await sleep(500);continue}
-if(t||this.stopped||Date.now()-t0>2500)break;await sleep(400)}
+for(let k=0;k<2;k++){const t0=Date.now();try{t=await this.once(onPartial);break}catch(e){if(e.code==='denied'||k===1||this.stopped||Date.now()-t0>1500)throw e;await sleep(600)}}
 return t}
 finally{this.busy=false;this.rec=null}},
 stop(){this.stopped=true;try{if(NSR)NSR.stop().catch(()=>{});else if(this.rec)this.rec.stop()}catch(e){}}};
@@ -230,7 +230,22 @@ $('#side').innerHTML=`<div style="display:flex;gap:10px;align-items:flex-end">${
 function syncBadge(){if(sync.state==='off')return '';if(sync.state==='out')return '<span class="sync"><i></i>Giriş yapılmadı, ilerleme bu cihazda</span>';if(sync.state==='err')return '<span class="sync err"><i></i>Senkron bekliyor</span>';return `<span class="sync on"><i></i>Senkron açık${sync.at?' · '+new Date(sync.at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):''}</span>`}
 function week(){const t=today(),ds=[...Array(7)].map((_,i)=>addDays(t,i-6)),v=ds.map(d=>st.days[d]||0),m=Math.max(st.goal,...v),N=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 return `<div class="week">${ds.map((d,i)=>`<div class="bar ${d===t?'today':''} ${v[i]?'':'zero'}"><span>${v[i]||''}</span><i style="height:${Math.max(6,v[i]/m*76)}px"></i>${N[pd(d).getDay()]}</div>`).join('')}</div>`}
-function render(){day();nav();side();$('#main').innerHTML=({learn:learnV,practice:practiceV,chat:chatV,quests:questsV,words:wordsV,me:meV})[view]();if(view==='chat')chatBind()}
+
+function srErr(e){const c=e&&e.code;if(c==='denied')return NATIVE?'Mikrofon izni verilmedi. Telefon ayarlarından izin verebilirsin.':'Mikrofon izni verilmedi. Adres çubuğundaki kilit simgesinden mikrofona izin ver.';
+if(c==='network')return 'Tarayıcı ses tanıma sunucusuna bağlanamadı. Bu özellik Chrome ve Edge’de çalışır; Brave, Opera ve Firefox desteklemiyor.';
+if(c==='audio-capture')return 'Mikrofon bulunamadı. Bilgisayarına mikrofon bağlı mı?';
+if(c==='language-not-supported')return 'Bu tarayıcı Almanca ses tanımayı desteklemiyor. Chrome veya Edge dene.';
+return 'Ses tanıma başlatılamadı ('+(c||'?')+'). Tekrar dokun.'}
+/* ---------- app updates (Android) ---------- */
+const PAGES='https://erendevv.github.io/almanca-hatti/',APK_URL='https://github.com/Erendevv/almanca-hatti/releases/download/latest/AlmancaHatti.apk';
+const upd={local:0,remote:0,msg:''};
+async function getBuild(u){try{const r=await fetch(u,{cache:'no-store'});return (await r.json()).build||0}catch(e){return 0}}
+async function checkUpdate(manual){if(!NATIVE)return;upd.local=upd.local||await getBuild('version.json');upd.remote=await getBuild(PAGES+'version.json?t='+Date.now());
+upd.msg=!upd.remote?'Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.':upd.remote>upd.local?'':'Uygulama güncel.';if(!L)render()}
+const hasUpd=()=>NATIVE&&upd.local>0&&upd.remote>upd.local;
+function updBanner(){return hasUpd()?`<div class="updbar"><div><b>Yeni sürüm hazır</b><span>Sürüm ${upd.remote} · ilerlemen silinmez</span></div><button class="go" data-update="1">İndir ve kur</button></div>`:''}
+function updCard(){if(!NATIVE)return '';return `<div class="card" style="margin-top:12px"><div style="font-weight:800">Uygulama sürümü</div><p class="note" style="margin:6px 0 10px">Kurulu sürüm: ${upd.local||'?'}${upd.msg?' · '+esc(upd.msg):''}</p><div class="row2">${hasUpd()?'<button class="go" data-update="1">İndir ve kur</button>':'<button class="ghost" data-update="check">Güncellemeleri denetle</button>'}</div><p class="note" style="margin-top:8px">İndirme bitince bildirime dokun ve Güncelle’ye bas. Aynı imzayla derlendiği için verilerin korunur.</p></div>`}
+function render(){day();nav();side();$('#main').innerHTML=updBanner()+({learn:learnV,practice:practiceV,chat:chatV,quests:questsV,words:wordsV,me:meV})[view]();if(view==='chat')chatBind()}
 
 /* ---------- learn ---------- */
 function learnV(){const lv=LEVELS.find(l=>l.k===st.level)||LEVELS[0],list=unitsOf(lv.k);let curFound=false;
@@ -288,7 +303,7 @@ if(!NLN)return `<div class="card" style="margin-top:12px"><div style="font-weigh
 return `<div class="card" style="margin-top:12px"><div style="font-weight:800">Günlük hatırlatma</div><p class="note" style="margin:4px 0 10px">Her gün seçtiğin saatte Brezi sana hatırlatır.</p><div class="row2"><div class="chips"><button class="chip" data-rem="1" aria-pressed="${r.on}">Açık</button><button class="chip" data-rem="0" aria-pressed="${!r.on}">Kapalı</button></div><input type="time" id="remt" value="${tm}" class="timein"></div>${remMsg?`<p class="note">${esc(remMsg)}</p>`:''}</div>`}
 function meV(){const tot=unitsDone(),legs=Object.keys(st.leg).length,k=aiKey();
 return `<div class="wrap"><div class="head"><h1>Profil</h1><p>Reklam yok, can sınırı yok, her şey ücretsiz.</p></div>
-${accountCard()}${remindCard()}
+${accountCard()}${remindCard()}${updCard()}
 <div class="grid2" style="margin-top:12px"><div class="card"><div class="big">${st.xp}</div><div class="lbl">toplam XP</div></div><div class="card"><div class="big" style="color:#f07d00">${st.streak}</div><div class="lbl">gün seri, en iyi ${st.best}</div></div><div class="card"><div class="big">${tot}</div><div class="lbl">ünite tamamlandı</div></div><div class="card"><div class="big">${learnedCount()}</div><div class="lbl">ifade öğrenildi, ${legs} efsane ünite</div></div></div>
 <div class="card" style="margin-top:12px"><div style="font-weight:800">Bölümler</div>${LEVELS.filter(l=>unitsOf(l.k).length).map(l=>`<div style="display:grid;grid-template-columns:96px minmax(0,1fr) 48px;gap:10px;align-items:center;margin-top:10px;--lc:${l.c}"><b>${l.n+'. '+l.cefr}</b><div class="pbar" style="margin:0"><i style="width:${lvPct(l.k)}%"></i></div><span class="note" style="text-align:right">%${lvPct(l.k)}</span></div>`).join('')}</div>
 <div class="card" style="margin-top:12px"><div style="font-weight:800">Haftalık XP</div>${week()}</div>
@@ -375,17 +390,17 @@ function closeLesson(){stopSay();$('#ov').hidden=true;lockScroll(false);L=null;S
 const optsH=ex=>`<div class="opts">${ex.opts.map((o,k)=>`<button class="opt" data-opt="${k}">${esc(o)}</button>`).join('')}</div>`;
 const tilesH=ex=>`<div class="answer" id="ans"></div><div class="bank">${ex.tiles.map((w,k)=>`<button class="tile" data-tile="${k}">${esc(w)}</button>`).join('')}</div>`;
 function showEx(){const ex=L.queue[L.i],it=ex.it;answer=null;phase='ask';expl='';
-const bub=(txt,de,sub)=>`<div class="prompt">${brezi()}<div class="say">${de?`<button class="spk sm" data-say="${esc(de)}" aria-label="Dinle">${I.spk}</button>`:''}<span>${esc(txt)}${sub?`<small class="trsub">${esc(sub)}</small>`:''}</span></div></div>`;
+const bub=(txt,de,sub)=>`<div class="prompt">${brezi()}<div class="say">${de?`<button class="spk sm" data-say="${esc(de)}" aria-label="Dinle">${I.spk}</button>`:''}<span>${esc(txt)}${sub?`<button class="reveal" type="button" data-reveal="${esc(sub)}">Türkçesi</button>`:''}</span></div></div>`;
 const hintB=L.legendary?'':`<div class="hintrow"><button class="ghost hint" id="hint" type="button">💡 İpucu</button><div class="hintx" id="hintx" aria-live="polite"></div></div>`;
 const body=ex.type==='choose'?`<h3>Bu ne demek?</h3>${bub(it.de,it.de)}${optsH(ex)}`
 :ex.type==='rchoose'?`<h3>Almancası hangisi?</h3>${bub(it.tr)}${optsH(ex)}`
 :ex.type==='build'?`<h3>Almancaya çevir</h3>${bub(it.tr)}${tilesH(ex)}${hintB}`
-:ex.type==='listen'?`<h3>Duyduğunu yerleştir</h3><div class="prompt">${brezi('wow')}<button class="spk" data-say="${esc(it.de)}" aria-label="Dinle">${I.spk}</button><button class="spk sm slow" data-slow="${esc(it.de)}" aria-label="Yavaş dinle">${I.slow}</button><div class="trline"><small>Türkçesi</small>${esc(it.tr)}</div></div>${tilesH(ex)}${hintB}`
+:ex.type==='listen'?`<h3>Duyduğunu yerleştir</h3><div class="prompt">${brezi('wow')}<button class="spk" data-say="${esc(it.de)}" aria-label="Dinle">${I.spk}</button><button class="spk sm slow" data-slow="${esc(it.de)}" aria-label="Yavaş dinle">${I.slow}</button><button class="reveal big" type="button" data-reveal="${esc(it.tr)}">Türkçesini göster</button></div>${tilesH(ex)}${hintB}`
 :ex.type==='type'?`<h3>Almanca yaz</h3>${bub(it.tr)}<textarea id="tin" rows="3" placeholder="Almanca cevabın" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p class="note">ä, ö, ü, ß yerine ae, oe, ue, ss yazabilirsin.</p>${hintB}`
 :ex.type==='speak'?`<h3>Yüksek sesle söyle</h3>${bub(it.de,it.de,it.tr)}<button class="mic" id="mic">${I.mic}<span>Konuşmak için dokun</span></button><div class="heard" id="heard"></div><button class="ghost" id="skipspk" style="margin-top:10px">Şu an konuşamıyorum</button>`
 :`<h3>Eşleştir</h3><div class="match">${(()=>{const A=shuf(ex.pairs),B=shuf(ex.pairs);return A.map((p,k)=>`<button class="opt" data-ml="${esc(p.de)}">${esc(p.de)}</button><button class="opt" data-mr="${esc(B[k].de)}">${esc(B[k].tr)}</button>`).join('')})()}</div>`;
 $('#ov').innerHTML=`<div class="ovtop"><button class="icon" id="quit" aria-label="Kapat">${I.x}</button><div class="prog"><i style="width:${L.i/L.queue.length*100}%"></i></div>${L.legendary?`<span class="inf" style="color:#c060a0">${I.star}Efsane</span>`:`<span class="inf" title="Sınırsız can">${I.inf}</span>`}</div><div class="stage"><div class="ex">${body}</div></div><div class="foot" id="foot"></div>`;
-foot();bindEx(ex);if(ex.type==='listen'||(ex.type==='choose'&&st.autoSpeak))sayLater(it.de,250)}
+foot();bindEx(ex);if(ex.type==='listen')sayLater(it.de,250)}
 function foot(res){const f=$('#foot'),ex=L.queue[L.i];
 if(phase==='ask'){f.className='foot';f.innerHTML=`<div class="fin" style="grid-template-columns:minmax(0,1fr) auto"><div></div><button class="go check" id="chk" ${answer?'':'disabled'}>${ex.type==='match'?'Devam':'Kontrol et'}</button></div>`;$('#chk').onclick=check;return}
 const ok=res.ok;f.className='foot '+(ok?'ok':'bad');
@@ -396,7 +411,7 @@ async function explain(ex,res){expl='Brezi düşünüyor…';foot(res);const t={
 try{expl=(await ai(`Sen Türkçe konuşan bir öğrenciye Almanca öğreten sabırlı ve sıcak bir öğretmensin.\nSeviye: ${ex.it.lv}\nAlıştırma türü: ${t}\nAlmanca ifade: ${ex.it.de}\nTürkçe anlamı: ${ex.it.trs.join(' / ')}\nÖğrencinin cevabı: ${res.given||'(boş)'}\nSonuç: ${res.ok?'doğru':'yanlış'}\nTürkçe olarak en fazla 4 kısa cümleyle açıkla: cevap neden ${res.ok?'doğru':'yanlış'}, ilgili dilbilgisi kuralı (artikel, hal ekleri, fiil çekimi, kelime sırası vb.) ve akılda kalıcı bir ipucu. Markdown, madde işareti veya başlık kullanma.`,{max:400})).trim()}catch(e){expl=aiErr(e)}
 if(L&&phase==='shown'&&L.queue[L.i]===ex)foot(res)}
 function setAns(v){answer=v;const b=$('#chk');if(b)b.disabled=!v}
-function bindEx(ex){const S=$('.stage');
+function bindEx(ex){const S=$('.stage');S.querySelectorAll('[data-reveal]').forEach(b=>b.onclick=()=>{const t=document.createElement('span');t.className='revealed'+(b.classList.contains('big')?' big':'');t.textContent=b.dataset.reveal;b.replaceWith(t)});
 S.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{if(phase!=='ask')return;S.querySelectorAll('[data-opt]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');setAns(ex.opts[+b.dataset.opt])});
 if(ex.tiles){const chosen=[];const draw=()=>{const a=$('#ans');a.innerHTML=chosen.map((k,j)=>`<button class="tile" data-back="${j}">${esc(ex.tiles[k])}</button>`).join('');S.querySelectorAll('[data-tile]').forEach(b=>b.classList.toggle('used',chosen.includes(+b.dataset.tile)));a.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{if(phase!=='ask')return;chosen.splice(+b.dataset.back,1);draw()});setAns(chosen.length?chosen.map(k=>ex.tiles[k]).join(' '):null)};
 S.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{if(phase!=='ask')return;chosen.push(+b.dataset.tile);draw()});
@@ -412,7 +427,7 @@ $('#hintx').innerHTML=hl===1?`<b>${w.length} kelime</b> · ilk harfler: <code>${
 :`Cevap: <code>${esc(ex.it.de)}</code> <span class="note">Şimdi kendin yaz.</span>`;hb.textContent=hl<3?'💡 Bir ipucu daha':'💡 İpucu';if(hl>=3)hb.disabled=true;tin.focus()};tin.oninput=()=>setAns(tin.value.trim()||null);tin.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(phase==='ask'&&answer)check();else if(phase==='shown')$('#next').click()}};setTimeout(()=>tin.focus(),50)}
 const mic=$('#mic');if(mic){const h=$('#heard');
 mic.onclick=async()=>{if(phase!=='ask')return;if(SR.busy){SR.stop();return}h.textContent='';setAns(null);mic.classList.add('on');mic.querySelector('span').textContent='Dinliyorum…';
-try{const t=await SR.listen(p=>{h.textContent=p});if(t){h.textContent=t;setAns(t)}else if(t==='')h.textContent='Sesini duyamadım. Mikrofona dokunup cümleyi söyle.'}catch(e){h.textContent=e&&e.code==='denied'?'Mikrofon izni verilmedi. Telefon ayarlarından izin verebilirsin.':'Ses tanıma başlatılamadı, tekrar dokun.'}
+try{const t=await SR.listen(p=>{h.textContent=p});if(t){h.textContent=t;setAns(t)}else if(t==='')h.textContent='Sesini duyamadım. Mikrofona dokunup cümleyi söyle.'}catch(e){h.textContent=srErr(e)}
 mic.classList.remove('on');const sp=mic.querySelector('span');if(sp)sp.textContent=answer?'Tekrar söyle':'Konuşmak için dokun'};
 $('#skipspk').onclick=()=>{SR.stop();L.queue.splice(L.i,1);if(L.i>=L.queue.length)finish();else showEx()}}
 if(ex.type==='match'){let sel=null,left=ex.pairs.length;const tap=b=>{if(b.classList.contains('gone')||phase!=='ask')return;const sd=b.dataset.ml!=null?'l':'r',key=sd==='l'?b.dataset.ml:b.dataset.mr;if(sd==='l')say(key);
@@ -502,7 +517,7 @@ if(d.know!=null){cardAnswer(d.know==='1');return}
 if(b.id==='flip'){cardFlip();return}
 if(d.leg){legendStart(d.leg);return}if(d.skip){skipStart(d.skip);return}
 if(d.prac){pracStart(d.prac);return}
-if(d.goal){st.goal=+d.goal;save();render();return}if(d.rate){st.rate=+d.rate;save();render();say('Guten Tag!');return}if(d.voice){st.voice=d.voice;save();render();say('Guten Tag! Wie geht es dir?');return}
+if(d.update){if(d.update==='check'){upd.msg='Denetleniyor…';render();checkUpdate(true)}else location.href=APK_URL;return}if(d.goal){st.goal=+d.goal;save();render();return}if(d.rate){st.rate=+d.rate;save();render();say('Guten Tag!');return}if(d.voice){st.voice=d.voice;save();render();say('Guten Tag! Wie geht es dir?');return}
 if(d.showtr){st.showTr=d.showtr==='1';save();render();return}
 if(d.sfx){st.sfx=d.sfx==='1';save();render();if(st.sfx)sfx('ok');return}
 if(d.sync){pull();return}
@@ -522,5 +537,5 @@ document.addEventListener('input',e=>{if(e.target.id==='wq'){wordQ=e.target.valu
 document.addEventListener('keydown',e=>{if(!L||L.story||L.cards||$('#ov').hidden)return;if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='BUTTON'){const b=$('#chk')||$('#next');if(b&&!b.disabled){e.preventDefault();b.click()}}if(/^[1-4]$/.test(e.key)&&phase==='ask'){const o=document.querySelectorAll('[data-opt]')[+e.key-1];if(o)o.click()}});
 const NAPP=NATIVE?plug('App'):null;if(NAPP)try{NAPP.addListener('backButton',()=>{if(!$('#modal').hidden&&st.onboarded)$('#modal').hidden=true;else if(!$('#ov').hidden)closeLesson();else if(view!=='learn'){view='learn';render()}else NAPP.exitApp()})}catch(e){}
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!NATIVE)navigator.serviceWorker.register('sw.js').catch(()=>{});
-checkStreak();render();setTimeout(onboard,400);if(st.remind.on)applyRemind();
+checkStreak();render();setTimeout(onboard,400);setTimeout(checkUpdate,1500);if(st.remind.on)applyRemind();
 })();

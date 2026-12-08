@@ -32,6 +32,8 @@ jobs:
           SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
           yes | "$SDKM" --licenses > /dev/null || true
       - run: npm ci
+      - name: Stamp build number
+        run: echo '{"build":${{ github.run_number }}}' > www/version.json
       - run: npx cap sync android
       - name: Build debug APK
         working-directory: android
@@ -53,9 +55,12 @@ jobs:
           gh release create latest AlmancaHatti.apk --title "Almanca Hattı (son sürüm)" --notes "Derleme #${{ github.run_number }}. Telefonda bu sayfadan AlmancaHatti.apk dosyasını indirip kur." --prerelease
 
   pages-build:
+    needs: apk
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Stamp build number
+        run: echo '{"build":${{ github.run_number }}}' > www/version.json
       - uses: actions/configure-pages@v5
         with:
           enablement: true
