@@ -64,7 +64,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 
 /* ---------- state ---------- */
 const KEY='almanca-hatti-v1';
-const DEF={v:4,xp:0,days:{},goal:20,streak:0,best:0,lastDay:null,freezes:2,units:{},items:{},mistakes:[],leg:{},rate:1,autoSpeak:true,sfx:true,level:'S1',onboarded:false,custom:[],gen:{},showTr:true,ts:0,
+const DEF={v:4,xp:0,days:{},goal:20,streak:0,best:0,lastDay:null,freezes:2,units:{},items:{},mistakes:[],leg:{},rate:1,voice:'auto',autoSpeak:true,sfx:true,level:'S1',onboarded:false,custom:[],gen:{},showTr:true,ts:0,
 stats:{lessons:0,perfect:0,listen:0,speak:0,correct:0,cards:0},daily:{},badges:{},remind:{on:false,h:20,m:0}};
 function migrate(s){const raw=s||{};s=Object.assign(clone(DEF),raw);s.stats=Object.assign(clone(DEF.stats),raw.stats||{});s.remind=Object.assign(clone(DEF.remind),raw.remind||{});
 if((raw.v||0)<4){s.units={};s.leg={};const old=raw.level||'A1';s.level=['B1','B2','C1','C2'].includes(old)?'S5':'S1';s.custom=[];s.gen={}}
@@ -133,11 +133,24 @@ const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlat
 const plug=n=>{if(!CAP)return null;try{return (CAP.registerPlugin&&CAP.registerPlugin(n))||(CAP.Plugins&&CAP.Plugins[n])||null}catch(e){return null}};
 const NTTS=NATIVE?plug('TextToSpeech'):null,NSR=NATIVE?plug('SpeechRecognition'):null;
 const hasAudio=()=>!!NTTS||('speechSynthesis' in window);
-function say(text,slow){const r=Math.max(.5,Math.min(1.5,(slow?.7:1)*st.rate));
+let sayTimer=0;
+function stopSay(){clearTimeout(sayTimer);sayTimer=0;try{NTTS&&NTTS.stop&&NTTS.stop().catch(()=>{})}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{if(gAudio){gAudio.pause();gAudio.onended=null}}catch(e){}gQueue=[]}
+function sayLater(text,ms){clearTimeout(sayTimer);sayTimer=setTimeout(()=>{sayTimer=0;say(text)},ms)}
+function say(text,slow){clearTimeout(sayTimer);sayTimer=0;const r=Math.max(.5,Math.min(1.5,(slow?.7:1)*st.rate));
 if(NTTS){NTTS.stop&&NTTS.stop().catch(()=>{});NTTS.speak({text,lang:'de-DE',rate:r,pitch:1,volume:1,category:'ambient'}).catch(()=>webSay(text,r));return}webSay(text,r)}
-let deVoice=null;function pickVoice(){try{const v=speechSynthesis.getVoices();deVoice=v.find(x=>/^de(-|_)DE/i.test(x.lang)&&/google|natural|neural/i.test(x.name))||v.find(x=>/^de/i.test(x.lang))||null}catch(e){}}
-if('speechSynthesis' in window){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
-function webSay(text,r){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';if(deVoice)u.voice=deVoice;u.rate=r;speechSynthesis.speak(u)}catch(e){}}
+/* web voices: rank installed German voices; fall back to Google's online voice when only robotic ones exist */
+let deVoices=[];const vScore=v=>(/natural|neural|online|wavenet/i.test(v.name)?6:0)+(/google/i.test(v.name)?5:0)+(/premium|enhanced|erweitert/i.test(v.name)?5:0)+(/^de[-_]DE/i.test(v.lang)?1:0)+(v.localService===false?1:0)-(/hedda|stefan|desktop|espeak|compact/i.test(v.name)?3:0);
+function pickVoice(){try{deVoices=speechSynthesis.getVoices().filter(x=>/^de/i.test(x.lang)).sort((a,b)=>vScore(b)-vScore(a))}catch(e){deVoices=[]}}
+if('speechSynthesis' in window){pickVoice();try{speechSynthesis.onvoiceschanged=()=>{pickVoice();if(view==='me'&&!L)render()}}catch(e){}}
+function webVoice(){const w=st.voice||'auto';if(w==='gtts')return 'gtts';if(w!=='auto'){const v=deVoices.find(x=>x.name===w);if(v)return v}
+const best=deVoices[0];if(best&&vScore(best)>=5)return best;return navigator.onLine!==false?'gtts':(best||null)}
+let gAudio=null,gQueue=[];
+function gChunks(t){const out=[];let cur='';for(const w of String(t).split(/\s+/)){if((cur+' '+w).trim().length>180){out.push(cur.trim());cur=w}else cur+=' '+w}if(cur.trim())out.push(cur.trim());return out}
+function gPlay(r,fail){const t=gQueue.shift();if(!t)return;try{if(!gAudio)gAudio=new Audio();gAudio.onended=()=>gPlay(r,fail);gAudio.onerror=()=>{gAudio.onended=null;fail()};
+gAudio.src='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=de&ttsspeed='+(r<.9?'0.3':'1')+'&q='+encodeURIComponent(t);gAudio.playbackRate=r>=.9?Math.min(1.5,r):1;const pr=gAudio.play();if(pr&&pr.catch)pr.catch(()=>{gAudio.onended=null;fail()})}catch(e){fail()}}
+function synthSay(text,r,v){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';if(v&&v!=='gtts')u.voice=v;u.rate=r;speechSynthesis.speak(u)}catch(e){}}
+function webSay(text,r){try{speechSynthesis.cancel()}catch(e){}try{if(gAudio){gAudio.pause();gAudio.onended=null}}catch(e){}
+const v=webVoice();if(v==='gtts'){gQueue=gChunks(text);let done=false;gPlay(r,()=>{if(done)return;done=true;gQueue=[];synthSay(text,r,deVoices[0])});return}synthSay(text,r,v)}
 const WSR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const SR={ok:!!(NSR||WSR),busy:false,rec:null,warm:false,stopped:false,
@@ -150,7 +163,7 @@ rec.onresult=e=>{inter='';for(let i=e.resultIndex;i<e.results.length;i++){const 
 rec.onerror=e=>{err=e.error};rec.onend=()=>{if(err==='not-allowed'||err==='service-not-allowed')rej({code:'denied'});else if(err&&err!=='no-speech'&&err!=='aborted')rej({code:err});else res((fin||inter).trim())};
 try{rec.start()}catch(e){rej({code:'start'})}})},
 async listen(onPartial){if(this.busy){this.stop();return null}this.busy=true;this.stopped=false;
-try{try{NTTS&&NTTS.stop&&NTTS.stop().catch(()=>{});window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+try{stopSay();
 await this.perm();let t='';
 for(let k=0;k<2;k++){const t0=Date.now();try{t=await this.once(onPartial)}catch(e){if(e.code==='denied'||k===1)throw e;await sleep(500);continue}
 if(t||this.stopped||Date.now()-t0>2500)break;await sleep(400)}
@@ -280,7 +293,7 @@ ${accountCard()}${remindCard()}
 <div class="card" style="margin-top:12px"><div style="font-weight:800">Bölümler</div>${LEVELS.filter(l=>unitsOf(l.k).length).map(l=>`<div style="display:grid;grid-template-columns:96px minmax(0,1fr) 48px;gap:10px;align-items:center;margin-top:10px;--lc:${l.c}"><b>${l.n+'. '+l.cefr}</b><div class="pbar" style="margin:0"><i style="width:${lvPct(l.k)}%"></i></div><span class="note" style="text-align:right">%${lvPct(l.k)}</span></div>`).join('')}</div>
 <div class="card" style="margin-top:12px"><div style="font-weight:800">Haftalık XP</div>${week()}</div>
 <div class="card" style="margin-top:12px"><div style="font-weight:800;margin-bottom:8px">Günlük hedef</div><div class="chips">${[[10,'Rahat'],[20,'Normal'],[30,'Ciddi'],[50,'Yoğun']].map(([g,l])=>`<button class="chip" data-goal="${g}" aria-pressed="${st.goal===g}">${l} · ${g} XP</button>`).join('')}</div>
-<div style="font-weight:800;margin:16px 0 8px">Konuşma hızı</div><div class="chips">${[[.8,'Yavaş'],[1,'Normal'],[1.2,'Hızlı']].map(([r,l])=>`<button class="chip" data-rate="${r}" aria-pressed="${st.rate===r}">${l}</button>`).join('')}</div>
+<div style="font-weight:800;margin:16px 0 8px">Konuşma hızı</div><div class="chips">${[[.8,'Yavaş'],[1,'Normal'],[1.2,'Hızlı']].map(([r,l])=>`<button class="chip" data-rate="${r}" aria-pressed="${st.rate===r}">${l}</button>`).join('')}</div>${NATIVE||!hasAudio()?'':`<div style="font-weight:800;margin:16px 0 8px">Ses (web)</div><div class="chips">${[['auto','Otomatik (en iyisi)'],['gtts','Google (çevrimiçi)'],...deVoices.slice(0,6).map(v=>[v.name,v.name.replace(/^(Microsoft|Google)\s+/,'').replace(/\s*-\s*German.*$/i,'').replace(/\s*\(.*?\)\s*/g,' ').trim()])].map(([k,l])=>`<button class="chip" data-voice="${esc(k)}" aria-pressed="${(st.voice||'auto')===k}">${esc(l)}</button>`).join('')}</div><p class="note" style="margin-top:6px">Telaffuz kötüyse Google'ı dene. Bilgisayardaki sesler tarayıcıya göre değişir.</p>`}
 <div style="font-weight:800;margin:16px 0 8px">Ses efektleri</div><div class="chips"><button class="chip" data-sfx="1" aria-pressed="${st.sfx}">Açık</button><button class="chip" data-sfx="0" aria-pressed="${!st.sfx}">Kapalı</button></div>
 <p class="note" style="margin:16px 0 0">Seri dondurma: bir gün kaçırırsan otomatik kullanılır. Her 7 günlük seride bir tane kazanırsın, en fazla 3.</p></div>
 <details class="card" style="margin-top:12px"${k?' open':''}><summary style="font-weight:800;cursor:pointer">Gelişmiş: kendi API anahtarın (isteğe bağlı, ücretli)</summary><p class="note" style="margin:8px 0 10px">Uygulamanın tamamı ücretsiz çalışır. İstersen Anthropic API anahtarı ekleyerek AI sohbet, cevap açıklama ve AI hikaye özelliklerini açabilirsin; kullanım API hesabından ücretlendirilir. Anahtar sadece bu cihazda saklanır.</p>
@@ -358,7 +371,7 @@ if(type==='build'||type==='listen'){const w=words(it.de),extra=pick([...new Set(
 return {type,it}}
 function lockScroll(on){document.body.style.overflow=on?'hidden':''}
 function startLesson(o){L=Object.assign({i:0,wrong:0,right:0,retried:new Set(),t0:Date.now()},o);$('#ov').hidden=false;lockScroll(true);showEx()}
-function closeLesson(){$('#ov').hidden=true;lockScroll(false);L=null;SR.stop();render()}
+function closeLesson(){stopSay();$('#ov').hidden=true;lockScroll(false);L=null;SR.stop();render()}
 const optsH=ex=>`<div class="opts">${ex.opts.map((o,k)=>`<button class="opt" data-opt="${k}">${esc(o)}</button>`).join('')}</div>`;
 const tilesH=ex=>`<div class="answer" id="ans"></div><div class="bank">${ex.tiles.map((w,k)=>`<button class="tile" data-tile="${k}">${esc(w)}</button>`).join('')}</div>`;
 function showEx(){const ex=L.queue[L.i],it=ex.it;answer=null;phase='ask';expl='';
@@ -372,7 +385,7 @@ const body=ex.type==='choose'?`<h3>Bu ne demek?</h3>${bub(it.de,it.de)}${optsH(e
 :ex.type==='speak'?`<h3>Yüksek sesle söyle</h3>${bub(it.de,it.de,it.tr)}<button class="mic" id="mic">${I.mic}<span>Konuşmak için dokun</span></button><div class="heard" id="heard"></div><button class="ghost" id="skipspk" style="margin-top:10px">Şu an konuşamıyorum</button>`
 :`<h3>Eşleştir</h3><div class="match">${(()=>{const A=shuf(ex.pairs),B=shuf(ex.pairs);return A.map((p,k)=>`<button class="opt" data-ml="${esc(p.de)}">${esc(p.de)}</button><button class="opt" data-mr="${esc(B[k].de)}">${esc(B[k].tr)}</button>`).join('')})()}</div>`;
 $('#ov').innerHTML=`<div class="ovtop"><button class="icon" id="quit" aria-label="Kapat">${I.x}</button><div class="prog"><i style="width:${L.i/L.queue.length*100}%"></i></div>${L.legendary?`<span class="inf" style="color:#c060a0">${I.star}Efsane</span>`:`<span class="inf" title="Sınırsız can">${I.inf}</span>`}</div><div class="stage"><div class="ex">${body}</div></div><div class="foot" id="foot"></div>`;
-foot();bindEx(ex);if(ex.type==='listen'||(ex.type==='choose'&&st.autoSpeak))setTimeout(()=>say(it.de),250)}
+foot();bindEx(ex);if(ex.type==='listen'||(ex.type==='choose'&&st.autoSpeak))sayLater(it.de,250)}
 function foot(res){const f=$('#foot'),ex=L.queue[L.i];
 if(phase==='ask'){f.className='foot';f.innerHTML=`<div class="fin" style="grid-template-columns:minmax(0,1fr) auto"><div></div><button class="go check" id="chk" ${answer?'':'disabled'}>${ex.type==='match'?'Devam':'Kontrol et'}</button></div>`;$('#chk').onclick=check;return}
 const ok=res.ok;f.className='foot '+(ok?'ok':'bad');
@@ -417,8 +430,8 @@ function srs(de,ok){const r=st.items[de]||(st.items[de]={s:0,seen:0,due:today()}
 function check(){const ex=L.queue[L.i];if(ex.type==='match'){L.right++;next();return}const res=grade(ex);phase='shown';const d=day();const wasMis=st.mistakes.includes(ex.it.de);srs(ex.it.de,res.ok);if(ex.type==='listen'){d.listen=(d.listen||0)+1;st.stats.listen++}if(ex.type==='speak'){d.speak=(d.speak||0)+1;st.stats.speak++}if(res.ok){st.stats.correct++;L.combo=(L.combo||0)+1;d.combo=Math.max(d.combo||0,L.combo);if(wasMis)d.fix=(d.fix||0)+1}else L.combo=0;
 $('.stage').querySelectorAll('[data-opt]').forEach(b=>{const v=ex.opts[+b.dataset.opt];if(v===res.correct)b.classList.add('good');else if(b.getAttribute('aria-pressed')==='true')b.classList.add('bad')});
 if(res.ok)L.right++;else{L.wrong++;if(!L.legendary&&!L.retried.has(L.i)){L.retried.add(L.queue.length);L.queue.push(mk(ex.type==='speak'?'type':ex.type,ex.it))}}
-sfx(res.ok?'ok':'bad');if(res.ok&&ex.type!=='listen'&&ex.type!=='speak')setTimeout(()=>say(ex.it.de),st.sfx?380:0);foot(res)}
-function next(){if(L.i+1>=L.queue.length)finish();else{L.i++;showEx()}}
+sfx(res.ok?'ok':'bad');if(res.ok&&ex.type!=='listen'&&ex.type!=='speak')sayLater(ex.it.de,st.sfx?380:0);foot(res)}
+function next(){stopSay();if(L.i+1>=L.queue.length)finish();else{L.i++;showEx()}}
 function failLegend(){sfx('fail');const again=L.restart;$('#ov').innerHTML=`<div class="ovtop"><button class="icon" id="quit" aria-label="Kapat">${I.x}</button></div><div class="stage"><div class="sum">${brezi('sad')}<h2>Hat kesildi</h2><p>Efsane modda hata hakkı yok. Bir daha deneyelim, bu sefer olacak!</p><div class="row2" style="justify-content:center;margin-top:20px"><button class="go" id="again">Yeniden dene</button><button class="ghost" id="quit2">Geri dön</button></div></div></div>`;
 $('#again').onclick=()=>{closeLesson();if(again)again()};$('#quit2').onclick=closeLesson}
 function award(xp){const t=today();st.xp+=xp;st.days[t]=(st.days[t]||0)+xp;if(st.lastDay!==t){st.streak=st.lastDay===addDays(t,-1)?st.streak+1:1;st.lastDay=t;if(st.streak%7===0)st.freezes=Math.min(3,st.freezes+1);st.best=Math.max(st.best,st.streak)}note=''}
@@ -489,7 +502,7 @@ if(d.know!=null){cardAnswer(d.know==='1');return}
 if(b.id==='flip'){cardFlip();return}
 if(d.leg){legendStart(d.leg);return}if(d.skip){skipStart(d.skip);return}
 if(d.prac){pracStart(d.prac);return}
-if(d.goal){st.goal=+d.goal;save();render();return}if(d.rate){st.rate=+d.rate;save();render();say('Guten Tag!');return}
+if(d.goal){st.goal=+d.goal;save();render();return}if(d.rate){st.rate=+d.rate;save();render();say('Guten Tag!');return}if(d.voice){st.voice=d.voice;save();render();say('Guten Tag! Wie geht es dir?');return}
 if(d.showtr){st.showTr=d.showtr==='1';save();render();return}
 if(d.sfx){st.sfx=d.sfx==='1';save();render();if(st.sfx)sfx('ok');return}
 if(d.sync){pull();return}
