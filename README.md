@@ -27,3 +27,7 @@ Repo'nun **Releases** sayfasındaki `latest` sürümünden `AlmancaHatti.apk` do
 
 ## Not
 `android/app/debug.keystore` güncellemelerin aynı imzayla kurulabilmesi için repoda tutulur. Uygulamayı yalnızca bu repodaki Releases sayfasından indir.
+
+## Konuşma koçu
+
+Pratik sekmesinde her gün değişen bir günlük senaryo var (kafe, fırın, gar, doktor, iş görüşmesi… toplam 14). Karşındaki kişiye sesli ya da yazılı cevap veriyorsun. Cevabında eksik bir şey varsa uygulama bunu Türkçe söylüyor, yardım düğmesi önce anahtar kelimeleri, sonra örnek cümleyi gösteriyor. Ücretsizdir, yapay zekâ anahtarı gerekmez. Senaryolar `www/coach-data.js` dosyasında.
