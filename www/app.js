@@ -286,8 +286,8 @@ const cards=[['mistakes','Hatalarını tekrar et',mis.length?mis.length+' ifade 
 ['legend','Efsane karışık test','Hata hakkı yok, +20 XP','star','#ff8cc0',L0.length>=8]];
 if(hasAI())cards.push(['chat','AI sohbet','Kendi API anahtarınla rol yapma','chat','#b996ff',true],['story','AI hikaye','Kendi API anahtarınla kısa hikaye','open','#9aa6ff',true]);
 const sc=todayScn(),cd=st.coach||{},doneT=sc&&cd[sc.id]===today();
-const hero=sc?`<div class="coachhero"><div class="chtop"><span class="chic">${sc.ic}</span><div><small>Günün konuşması · ${esc(sc.lv)}</small><h2>${esc(sc.t)}</h2></div></div><p>${esc(sc.intro)} Karşındakine sesli cevap ver; takılırsan Türkçe yardım alırsın.</p><div class="row2"><button class="go" data-coach="${sc.id}">${doneT?'Tekrar konuş':'Konuşmaya başla'}</button>${doneT?'<span class="chdone">✓ Bugün tamamlandı</span>':`<span class="note">${sc.turns.length} tur · 5–10 dk</span>`}</div></div>
-<div class="chips scnlist" role="list">${SCN.map(x=>`<button class="chip" data-coach="${x.id}" role="listitem">${x.ic} ${esc(x.t)}${cd[x.id]?' ✓':''}</button>`).join('')}</div>`:'';
+const hero=sc?`<div class="coachhero"><div class="chtop"><span class="chic">${sc.ic}</span><div><small>Sıradaki konuşma · ${SCN.indexOf(sc)+1}/${SCN.length} · ${esc(sc.lv)}</small><h2>${esc(sc.t)}</h2></div></div><p>${esc(sc.intro)} Karşındakine sesli cevap ver; takılırsan Türkçe yardım alırsın.</p><div class="row2"><button class="go" data-coach="${sc.id}">${doneT?'Tekrar konuş':'Konuşmaya başla'}</button>${doneT?'<span class="chdone">✓ Bugün tamamlandı</span>':`<span class="note">${sc.turns.length} tur · 5–10 dk</span>`}</div></div>
+<div class="chips scnlist" role="list">${SCN.map((x,i)=>`<button class="chip" data-coach="${x.id}" role="listitem" aria-current="${x===sc}">${i+1}. ${x.ic} ${esc(x.t)}${cd[x.id]?' ✓':''}</button>`).join('')}</div>`:'';
 const blitz=`<button class="blitzcard" data-prac="blitz"><span class="bz">⚡</span><span><b>Hızlı tur</b><span>60 saniyede kaç kelime bilirsin? Seri yaptıkça süre kazan.</span></span><span class="bbest"><small>Rekor</small>${st.blitz||0}</span></button>`;
 return `<div class="wrap"><div class="head"><h1>Pratik</h1><p>Konuş, yarış, tekrar et. Öğrendiğin ${L0.length} ifadeden sana özel.</p></div>${hero}${blitz}<h3 class="psub">Tekrar</h3>${L0.length?'':`<div class="empty" style="margin-top:12px">${brezi()}<br>Önce Öğren sekmesinden bir ders bitir, sonra burada tekrar ederiz.</div>`}<div class="grid2" style="margin-top:10px">${cards.map(([k,t,s,ic,c,on])=>`<button class="pcard" data-prac="${k}" style="--pc:${c}" ${on?'':'disabled'}><span class="pico">${I[ic]}</span><span><b>${t}</b><span>${s}</span></span></button>`).join('')}</div></div>`}
 
@@ -506,9 +506,10 @@ async function lessonStart(id,li){const u=unitById(id);if(!content(u)&&!(await g
 async function legendStart(id){const u=unitById(id);if(!content(u)&&!(await genUnit(u)))return;const go=()=>startLesson({queue:buildQueue(itemsOf(id),12),legendary:true,legUnit:id,title:u.t+' · Efsane',restart:go});go()}
 async function skipStart(id){const u=unitById(id);if(!content(u)&&!(await genUnit(u)))return;render();const go=()=>startLesson({queue:buildQueue(itemsOf(id),12),legendary:true,skipTo:id,title:u.t+' · Atlama testi',restart:go});go()}
 /* ---------- Konuşma koçu (scripted, free, works offline apart from speech recognition) ---------- */
-const SCN=window.SCN||[];
+const SCN_ORDER=['cafe','baeckerei','supermarkt','weg','nachbar','apotheke','kleidung','restaurant','bahnhof','hotel','arzt','wohnung','amt','interview'];
+const SCN=(window.SCN||[]).slice().sort((a,b)=>{const x=SCN_ORDER.indexOf(a.id),y=SCN_ORDER.indexOf(b.id);return (x<0?99:x)-(y<0?99:y)});
 const dayNum=()=>Math.floor(new Date(today()+'T12:00:00').getTime()/864e5);
-const todayScn=()=>SCN.length?SCN[dayNum()%SCN.length]:null;
+const todayScn=()=>{if(!SCN.length)return null;const cd=st.coach||{};const t=SCN.find(s=>cd[s.id]===today());if(t)return t;return SCN.find(s=>!cd[s.id])||SCN[dayNum()%SCN.length]};
 function parseKey(k){const [alts,label]=k.split('=');return {alts:alts.split('|').map(a=>norm(a)).filter(Boolean),label:label||alts.split('|')[0]}}
 function keyHit(text,alt){const pad=' '+text+' ',toks=text.split(' ');if(alt.includes(' '))return pad.includes(' '+alt);
 if(alt.length<=2)return toks.includes(alt);return toks.some(t=>t.startsWith(alt)||(alt.length>=5&&t.includes(alt)))}

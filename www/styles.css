@@ -320,3 +320,5 @@ input[type=email],input[type=password]{font:inherit;font-size:16px;width:100%;pa
 .bopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bopts .opt{min-height:64px}
 .opt.good{border-color:#58cc02;background:color-mix(in srgb,#7fd69a 30%,var(--card))}.opt.bad{border-color:#ff4b4b;background:color-mix(in srgb,#ff7b7f 25%,var(--card))}
 @media (max-width:420px){.bopts{grid-template-columns:1fr}}
+
+.scnlist .chip[aria-current="true"]{border-color:#7fd69a;background:color-mix(in srgb,#7fd69a 22%,var(--card))}
