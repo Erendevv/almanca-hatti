@@ -158,26 +158,38 @@ function webSay(text,r){try{speechSynthesis.cancel()}catch(e){}try{if(gAudio){gA
 const v=webVoice();if(v==='gtts'){gQueue=gChunks(text);let done=false;gPlay(r,()=>{if(done)return;done=true;gQueue=[];synthSay(text,r,deVoices[0])});return}synthSay(text,r,v)}
 const WSR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const SR={ok:!!(NSR||WSR),busy:false,rec:null,warm:false,stopped:false,
-async perm(){if(NSR){let p=await NSR.checkPermissions().catch(()=>null);if(!p||p.speechRecognition!=='granted'){p=await NSR.requestPermissions().catch(()=>null);if(!p||p.speechRecognition!=='granted')throw {code:'denied'};await sleep(700)}return}
+const tmo=(p,ms,v)=>Promise.race([Promise.resolve(p).catch(()=>v),new Promise(r=>setTimeout(()=>r(v),ms))]);
+const SR={ok:!!(NSR||WSR),busy:false,rec:null,warm:false,stopped:false,cancel:null,
+async perm(){if(NSR){let p=await tmo(NSR.checkPermissions(),3000,null);if(!p||p.speechRecognition!=='granted'){p=await NSR.requestPermissions().catch(()=>null);if(!p||p.speechRecognition!=='granted')throw {code:'denied'};await sleep(700)}return}
 if(!this.warm&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){try{const m=await navigator.mediaDevices.getUserMedia({audio:true});m.getTracks().forEach(t=>t.stop());this.warm=true;await sleep(250)}catch(e){if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))throw {code:'denied'}}}},
-async once(onPartial){if(NSR){try{const l=await NSR.isListening();if(l&&l.listening){await NSR.stop();await sleep(300)}}catch(e){}
-try{const r=await NSR.start({language:'de-DE',maxResults:3,partialResults:false,popup:false});return (r&&r.matches&&r.matches[0])||''}catch(e){const m=String(e&&e.message||e);if(/no match|didn.t understand|timeout|No speech/i.test(m))return '';throw {code:'native',msg:m}}}
+async once(onPartial){
+/* every native call gets a time limit: the plugin sometimes never answers on a second start, which froze the screen */
+if(NSR){const l=await tmo(NSR.isListening(),800,null);if(l&&l.listening){await tmo(NSR.stop(),800);await sleep(300)}
+const cancel=new Promise(r=>{this.cancel=()=>r({cancelled:true})});
+try{const r=await Promise.race([NSR.start({language:'de-DE',maxResults:3,partialResults:false,popup:false}),cancel,sleep(10000).then(()=>({cancelled:true}))]);
+if(r&&r.cancelled){await tmo(NSR.stop(),800);return ''}return (r&&r.matches&&r.matches[0])||''}
+catch(e){const m=String(e&&e.message||e);if(/no match|didn.t understand|timeout|No speech/i.test(m))return '';throw {code:'native',msg:m}}
+finally{this.cancel=null}}
 try{if(this.rec){this.rec.abort();this.rec=null;await sleep(200)}}catch(e){}
-return await new Promise((res,rej)=>{const rec=new WSR();this.rec=rec;rec.lang='de-DE';rec.interimResults=true;rec.maxAlternatives=1;let fin='',inter='',err=null;
+return await new Promise((res,rej)=>{const rec=new WSR();this.rec=rec;rec.lang='de-DE';rec.interimResults=true;rec.maxAlternatives=1;let fin='',inter='',err=null,done=false;
+const end=v=>{if(done)return;done=true;clearTimeout(tm);this.cancel=null;v&&v.err?rej(v.err):res(v.t)};
+const tm=setTimeout(()=>{try{rec.abort()}catch(e){}end({t:(fin||inter).trim()})},15000);
+this.cancel=()=>{try{rec.abort()}catch(e){}end({t:(fin||inter).trim()})};
 rec.onresult=e=>{inter='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else inter+=t}onPartial&&onPartial((fin+inter).trim())};
-rec.onerror=e=>{err=e.error};rec.onend=()=>{if(err==='not-allowed'||err==='service-not-allowed')rej({code:'denied'});else if(err&&err!=='no-speech'&&err!=='aborted')rej({code:err});else res((fin||inter).trim())};
-try{rec.start()}catch(e){rej({code:'start',msg:String(e&&e.message||e)})}})},
+rec.onerror=e=>{err=e.error};rec.onend=()=>{if(err==='not-allowed'||err==='service-not-allowed')end({err:{code:'denied'}});else if(err&&err!=='no-speech'&&err!=='aborted')end({err:{code:err}});else end({t:(fin||inter).trim()})};
+try{rec.start()}catch(e){end({err:{code:'start',msg:String(e&&e.message||e)}})}})},
 async listen(onPartial){if(this.busy){this.stop();return null}this.busy=true;this.stopped=false;
-try{stopSay();if(NTTS&&NTTS.stop){try{await NTTS.stop()}catch(e){}}await sleep(this.used?150:350);
+try{stopSay();if(NTTS&&NTTS.stop)await tmo(NTTS.stop(),800);await sleep(this.used?150:350);
 await this.perm();let t='';
 for(let k=0;k<3;k++){const t0=Date.now();let err=null;try{t=await this.once(onPartial)}catch(e){err=e}
 if(this.stopped)break;const quick=Date.now()-t0<1500;
 if(err){if(err.code==='denied'||!quick||k===2)throw err}else if(t||!quick)break;
-try{if(NSR)await NSR.stop()}catch(e){}await sleep(500+k*300)}
+if(NSR)await tmo(NSR.stop(),800);await sleep(500+k*300)}
 this.used=true;return t}
-finally{this.busy=false;this.rec=null}},
-stop(){this.stopped=true;try{if(NSR)NSR.stop().catch(()=>{});else if(this.rec)this.rec.stop()}catch(e){}}};
+finally{this.busy=false;this.rec=null;this.cancel=null}},
+stop(){this.stopped=true;const c=this.cancel;try{if(NSR)tmo(NSR.stop(),800);else if(this.rec)this.rec.stop()}catch(e){}
+/* if the recognizer doesn't end by itself shortly, release the button anyway */
+setTimeout(()=>{if(this.cancel===c&&c)c()},1200)}};
 
 /* ---------- sound effects (synthesized, no files) ---------- */
 let AC=null;
