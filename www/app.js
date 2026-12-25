@@ -164,6 +164,8 @@ async perm(){if(NSR){let p=await tmo(NSR.checkPermissions(),3000,null);if(!p||p.
 if(!this.warm&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){try{const m=await navigator.mediaDevices.getUserMedia({audio:true});m.getTracks().forEach(t=>t.stop());this.warm=true;await sleep(250)}catch(e){if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))throw {code:'denied'}}}},
 async once(onPartial){
 /* every native call gets a time limit: the plugin sometimes never answers on a second start, which froze the screen */
+if(NSR&&!this.noPopup){try{const r=await NSR.start({language:'de-DE',maxResults:3,partialResults:false,popup:true,prompt:'Almanca söyle'});return (r&&r.matches&&r.matches[0])||''}
+catch(e){const m=String(e&&e.message||e);if(/^-?\d+$/.test(m)||/no match|didn.t understand|timeout|No speech/i.test(m))return '';if(/activity|not found|unavailable|intent/i.test(m))this.noPopup=true;else throw {code:'native',msg:m}}}
 if(NSR){const l=await tmo(NSR.isListening(),800,null);if(l&&l.listening){await tmo(NSR.stop(),800);await sleep(300)}
 const cancel=new Promise(r=>{this.cancel=()=>r({cancelled:true})});
 try{const r=await Promise.race([NSR.start({language:'de-DE',maxResults:3,partialResults:false,popup:false}),cancel,sleep(10000).then(()=>({cancelled:true}))]);
@@ -181,9 +183,9 @@ try{rec.start()}catch(e){end({err:{code:'start',msg:String(e&&e.message||e)}})}}
 async listen(onPartial){if(this.busy){this.stop();return null}this.busy=true;this.stopped=false;
 try{stopSay();if(NTTS&&NTTS.stop)await tmo(NTTS.stop(),800);await sleep(this.used?150:350);
 await this.perm();let t='';
-for(let k=0;k<3;k++){const t0=Date.now();let err=null;try{t=await this.once(onPartial)}catch(e){err=e}
+const tries=NSR&&!this.noPopup?1:3;for(let k=0;k<tries;k++){const t0=Date.now();let err=null;try{t=await this.once(onPartial)}catch(e){err=e}
 if(this.stopped)break;const quick=Date.now()-t0<1500;
-if(err){if(err.code==='denied'||!quick||k===2)throw err}else if(t||!quick)break;
+if(err){if(err.code==='denied'||!quick||k===tries-1)throw err}else if(t||!quick)break;
 if(NSR)await tmo(NSR.stop(),800);await sleep(500+k*300)}
 this.used=true;return t}
 finally{this.busy=false;this.rec=null;this.cancel=null}},
@@ -413,7 +415,7 @@ function startLesson(o){L=Object.assign({i:0,wrong:0,right:0,retried:new Set(),t
 function closeLesson(){stopSay();if(L&&L.timer)clearInterval(L.timer);$('#ov').hidden=true;lockScroll(false);L=null;SR.stop();render()}
 const optsH=ex=>`<div class="opts">${ex.opts.map((o,k)=>`<button class="opt" data-opt="${k}">${esc(o)}</button>`).join('')}</div>`;
 const tilesH=ex=>`<div class="answer" id="ans"></div><div class="bank">${ex.tiles.map((w,k)=>`<button class="tile" data-tile="${k}">${esc(w)}</button>`).join('')}</div>`;
-function showEx(){const ex=L.queue[L.i],it=ex.it;answer=null;phase='ask';expl='';
+function showEx(){if(L.queue[L.i].type==='speak'&&!L.speakMode&&(st.noSpeakUntil||0)>Date.now())L.queue[L.i]=mk('build',L.queue[L.i].it);const ex=L.queue[L.i],it=ex.it;answer=null;phase='ask';expl='';
 const bub=(txt,de,sub)=>`<div class="prompt">${brezi()}<div class="say">${de?`<button class="spk sm" data-say="${esc(de)}" aria-label="Dinle">${I.spk}</button>`:''}<span>${esc(txt)}${sub?`<button class="reveal" type="button" data-reveal="${esc(sub)}">Türkçesi</button>`:''}</span></div></div>`;
 const hintB=L.legendary?'':`<div class="hintrow"><button class="ghost hint" id="hint" type="button">💡 İpucu</button><div class="hintx" id="hintx" aria-live="polite"></div></div>`;
 const body=ex.type==='choose'?`<h3>Bu ne demek?</h3>${bub(it.de,it.de)}${optsH(ex)}`
@@ -453,7 +455,7 @@ const mic=$('#mic');if(mic){const h=$('#heard');
 mic.onclick=async()=>{if(phase!=='ask')return;if(SR.busy){SR.stop();return}h.textContent='';setAns(null);mic.classList.add('on');mic.querySelector('span').textContent='Dinliyorum…';
 try{const t=await SR.listen(p=>{h.textContent=p});if(t){h.textContent=t;setAns(t)}else if(t==='')h.textContent='Sesini duyamadım. Mikrofona dokunup cümleyi söyle.'}catch(e){h.textContent=srErr(e)}
 mic.classList.remove('on');const sp=mic.querySelector('span');if(sp)sp.textContent=answer?'Tekrar söyle':'Konuşmak için dokun'};
-$('#skipspk').onclick=()=>{SR.stop();L.queue.splice(L.i,1);if(L.i>=L.queue.length)finish();else showEx()}}
+$('#skipspk').onclick=()=>{SR.stop();st.noSpeakUntil=Date.now()+30*60000;save();L.queue[L.i]=mk('build',ex.it);toast('30 dakika konuşma sorusu gelmeyecek. Yerine yazılı soru veriyorum.');showEx()}}
 if(ex.type==='match'){let sel=null,left=ex.pairs.length;const tap=b=>{if(b.classList.contains('gone')||phase!=='ask')return;const sd=b.dataset.ml!=null?'l':'r',key=sd==='l'?b.dataset.ml:b.dataset.mr;if(sd==='l')say(key);
 if(!sel||sel.sd===sd){S.querySelectorAll(sd==='l'?'[data-ml]':'[data-mr]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');sel={sd,key,b};return}
 if(sel.key===key){const a=sel.b;[a,b].forEach(x=>{x.classList.add('good');x.setAttribute('aria-pressed','false')});sfx('pop');setTimeout(()=>{a.classList.add('gone');b.classList.add('gone')},300);sel=null;if(--left===0){ex.pairs.forEach(p=>srs(p.de,true));setAns('ok')}}
@@ -592,7 +594,7 @@ else if(k==='weak'){items=Lr.slice().sort((a,b)=>(st.items[a.de].s||0)-(st.items
 else if(k==='listen'){items=Lr;only='listen';title='Dinleme pratiği'}
 else if(k==='speak'){items=Lr;only='speak';n=6;title='Konuşma pratiği'}
 else if(k==='legend'){const go=()=>startLesson({queue:buildQueue(Lr,12),legendary:true,title:'Efsane karışık test',restart:go});go();return}
-if(!items.length)return;startLesson({queue:buildQueue(items,Math.min(n,Math.max(5,items.length)),only),title})}
+if(!items.length)return;if(only==='speak')st.noSpeakUntil=0;startLesson({queue:buildQueue(items,Math.min(n,Math.max(5,items.length)),only),title,speakMode:only==='speak'})}
 
 /* ---------- events ---------- */
 document.addEventListener('keydown',e=>{if(L&&L.blitz&&!L.over&&/^[1-4]$/.test(e.key)){e.preventDefault();blitzPick(+e.key-1)}});
