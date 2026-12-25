@@ -137,6 +137,7 @@ catch(e){const m=String(e&&e.message||e);return /Invalid login/i.test(m)?'E-post
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
 const plug=n=>{if(!CAP)return null;try{return (CAP.registerPlugin&&CAP.registerPlugin(n))||(CAP.Plugins&&CAP.Plugins[n])||null}catch(e){return null}};
 const NTTS=NATIVE?plug('TextToSpeech'):null,NSR=NATIVE?plug('SpeechRecognition'):null;
+const AHS=NATIVE?plug('AhSpeech'):null;
 const hasAudio=()=>!!NTTS||('speechSynthesis' in window);
 let sayTimer=0;
 function stopSay(){clearTimeout(sayTimer);sayTimer=0;try{NTTS&&NTTS.stop&&NTTS.stop().catch(()=>{})}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{if(gAudio){gAudio.pause();gAudio.onended=null}}catch(e){}gQueue=[]}
@@ -159,13 +160,15 @@ const v=webVoice();if(v==='gtts'){gQueue=gChunks(text);let done=false;gPlay(r,()
 const WSR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const tmo=(p,ms,v)=>Promise.race([Promise.resolve(p).catch(()=>v),new Promise(r=>setTimeout(()=>r(v),ms))]);
-const SR={ok:!!(NSR||WSR),busy:false,rec:null,warm:false,stopped:false,cancel:null,
-async perm(){if(NSR){let p=await tmo(NSR.checkPermissions(),3000,null);if(!p||p.speechRecognition!=='granted'){p=await NSR.requestPermissions().catch(()=>null);if(!p||p.speechRecognition!=='granted')throw {code:'denied'};await sleep(700)}return}
+const SR={ok:!!(AHS||NSR||WSR),busy:false,rec:null,warm:false,stopped:false,cancel:null,
+async perm(){if(AHS){const r=await AHS.permission().catch(()=>null);if(!r||!r.granted)throw {code:'denied'};return}if(NSR){let p=await tmo(NSR.checkPermissions(),3000,null);if(!p||p.speechRecognition!=='granted'){p=await NSR.requestPermissions().catch(()=>null);if(!p||p.speechRecognition!=='granted')throw {code:'denied'};await sleep(700)}return}
 if(!this.warm&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){try{const m=await navigator.mediaDevices.getUserMedia({audio:true});m.getTracks().forEach(t=>t.stop());this.warm=true;await sleep(250)}catch(e){if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))throw {code:'denied'}}}},
 async once(onPartial){
 /* every native call gets a time limit: the plugin sometimes never answers on a second start, which froze the screen */
-if(NSR&&!this.noPopup){try{const r=await NSR.start({language:'de-DE',maxResults:3,partialResults:false,popup:true,prompt:'Almanca söyle'});return (r&&r.matches&&r.matches[0])||''}
-catch(e){const m=String(e&&e.message||e);if(/^-?\d+$/.test(m)||/no match|didn.t understand|timeout|No speech/i.test(m))return '';if(/activity|not found|unavailable|intent/i.test(m))this.noPopup=true;else throw {code:'native',msg:m}}}
+if(AHS){let h=null;try{h=await tmo(AHS.addListener('partial',d=>{onPartial&&onPartial(d&&d.text||'')}),1000,null)}catch(e){}
+try{const r=await Promise.race([AHS.start({language:'de-DE'}),sleep(20000).then(()=>({timeout:true}))]);if(r&&r.timeout){tmo(AHS.cancel(),800);return ''}return (r&&r.text)||''}
+catch(e){const c=e&&e.code;if(c==='denied')throw {code:'denied'};throw {code:c||'native',msg:String(e&&e.message||e)}}
+finally{try{h&&h.remove&&h.remove()}catch(e){}}}
 if(NSR){const l=await tmo(NSR.isListening(),800,null);if(l&&l.listening){await tmo(NSR.stop(),800);await sleep(300)}
 const cancel=new Promise(r=>{this.cancel=()=>r({cancelled:true})});
 try{const r=await Promise.race([NSR.start({language:'de-DE',maxResults:3,partialResults:false,popup:false}),cancel,sleep(10000).then(()=>({cancelled:true}))]);
@@ -181,15 +184,15 @@ rec.onresult=e=>{inter='';for(let i=e.resultIndex;i<e.results.length;i++){const 
 rec.onerror=e=>{err=e.error};rec.onend=()=>{if(err==='not-allowed'||err==='service-not-allowed')end({err:{code:'denied'}});else if(err&&err!=='no-speech'&&err!=='aborted')end({err:{code:err}});else end({t:(fin||inter).trim()})};
 try{rec.start()}catch(e){end({err:{code:'start',msg:String(e&&e.message||e)}})}})},
 async listen(onPartial){if(this.busy){this.stop();return null}this.busy=true;this.stopped=false;
-try{stopSay();if(NTTS&&NTTS.stop)await tmo(NTTS.stop(),800);await sleep(this.used?150:350);
+try{stopSay();if(NTTS&&NTTS.stop)await tmo(NTTS.stop(),800);await sleep(NTTS?400:(this.used?150:350));
 await this.perm();let t='';
-const tries=NSR&&!this.noPopup?1:3;for(let k=0;k<tries;k++){const t0=Date.now();let err=null;try{t=await this.once(onPartial)}catch(e){err=e}
+const tries=AHS?1:3;for(let k=0;k<tries;k++){const t0=Date.now();let err=null;try{t=await this.once(onPartial)}catch(e){err=e}
 if(this.stopped)break;const quick=Date.now()-t0<1500;
 if(err){if(err.code==='denied'||!quick||k===tries-1)throw err}else if(t||!quick)break;
-if(NSR)await tmo(NSR.stop(),800);await sleep(500+k*300)}
+if(NSR&&!AHS)await tmo(NSR.stop(),800);await sleep(500+k*300)}
 this.used=true;return t}
 finally{this.busy=false;this.rec=null;this.cancel=null}},
-stop(){this.stopped=true;const c=this.cancel;try{if(NSR)tmo(NSR.stop(),800);else if(this.rec)this.rec.stop()}catch(e){}
+stop(){this.stopped=true;const c=this.cancel;try{if(AHS)tmo(AHS.stop(),800);else if(NSR)tmo(NSR.stop(),800);else if(this.rec)this.rec.stop()}catch(e){}
 /* if the recognizer doesn't end by itself shortly, release the button anyway */
 setTimeout(()=>{if(this.cancel===c&&c)c()},1200)}};
 
