@@ -3,7 +3,11 @@
 'use strict';
 /* ---------- curriculum ---------- */
 // Sections follow the Duolingo German course layout (sections and unit pacing); all sentences are our own.
-const LEVELS=[
+/* Courses: German follows Duolingo's German course layout, Russian Duolingo's Russian-for-Turkish layout,
+   English Duolingo's English-for-Turkish layout (unit titles and pacing only; all sentences are our own). */
+const COURSE=window.COURSE||'de';
+const LANGS={
+de:{name:'Almanca',dat:'Almancaya',poss:'Almancası',flag:'🇩🇪',bcp:'de-DE',tl:'de',hello:'Hallo',levels:[
 {k:'S1',n:'1',cefr:'A1',t:'Giriş',d:'İlk adımlar: kafe, tanışma, aile, yol sorma',c:'#ffc93c',total:10},
 {k:'S2',n:'2',cefr:'A1',t:'A1 · 1. kısım',d:'Günlük hayat, ev, sağlık, şehir, iş',c:'#ffb347',total:30},
 {k:'S3',n:'3',cefr:'A1',t:'A1 · 2. kısım',d:'Rutin, alışveriş, okul, kutlamalar, geçmiş',c:'#ffa26b',total:30},
@@ -11,7 +15,18 @@ const LEVELS=[
 {k:'S5',n:'5',cefr:'B1',t:'B1 · 1. kısım',d:'Bağımsız konuşma, iş ve toplum',c:'#7fd69a',total:250},
 {k:'S6',n:'6',cefr:'B1',t:'B1 · 2. kısım',d:'Fikir, haber, resmi işler',c:'#5ec4a8',total:250},
 {k:'S7',n:'7',cefr:'B2',t:'B2 · 1. kısım',d:'Tartışma, uzmanlık konuları',c:'#7cb8ff',total:200},
-{k:'S8',n:'8',cefr:'B2',t:'B2 · 2. kısım',d:'Akıcı ve nüanslı Almanca',c:'#9aa6ff',total:200}];
+{k:'S8',n:'8',cefr:'B2',t:'B2 · 2. kısım',d:'Akıcı ve nüanslı Almanca',c:'#9aa6ff',total:200}]},
+en:{name:'İngilizce',dat:'İngilizceye',poss:'İngilizcesi',flag:'🇬🇧',bcp:'en-US',tl:'en',hello:'Hello',levels:[
+{k:'S1',n:'1',cefr:'A1',t:'Giriş',d:'İlk kelimeler, selamlaşma, kendini tanıtma',c:'#ffc93c',total:10},
+{k:'S2',n:'2',cefr:'A1',t:'A1 · 1. kısım',d:'Günlük hayat, aile, yemek, şehir',c:'#ffb347',total:30},
+{k:'S3',n:'3',cefr:'A1',t:'A1 · 2. kısım',d:'Rutin, alışveriş, seyahat, geçmiş zaman',c:'#ffa26b',total:30}]},
+ru:{name:'Rusça',dat:'Rusçaya',poss:'Rusçası',flag:'🇷🇺',bcp:'ru-RU',tl:'ru',hello:'Привет',levels:[
+{k:'S1',n:'1',cefr:'A1',t:'Giriş',d:'Kiril alfabesi, ilk kelimeler, basit cümleler',c:'#ffc93c',total:9},
+{k:'S2',n:'2',cefr:'A1',t:'A1 · 1. kısım',d:'Haller, şimdiki ve geçmiş zaman, aile, ev, meslekler',c:'#ffb347',total:30},
+{k:'S3',n:'3',cefr:'A1',t:'A1 · 2. kısım',d:'Tarih, emir kipi, şehir, alışveriş, gelecek zaman',c:'#ffa26b',total:14}]}};
+const LG=LANGS[COURSE]||LANGS.de;
+const TYPE_TIP={de:'ä, ö, ü, ß yerine ae, oe, ue, ss yazabilirsin.',ru:'Rusça klavyen yoksa Latin harfleriyle yazabilirsin: privet = привет.',en:'Kısaltmalar da olur: I am = I\'m.'}[COURSE]||'';
+const LEVELS=LG.levels;
 const LC=Object.fromEntries(LEVELS.map(l=>[l.k,l.c]));
 const LBL=Object.fromEntries(LEVELS.map(l=>[l.k,l.n+'. bölüm']));
 const CEFR=Object.fromEntries(LEVELS.map(l=>[l.k,l.cefr]));
@@ -60,7 +75,22 @@ function numDe(n){if(n<20)return NUM1[n];if(n<100){const o=n%10,t=NUM10[Math.flo
 if(n<1000){const h=Math.floor(n/100),r=n%100;return (h===1?'ein':NUM1[h])+'hundert'+(r?numDe(r):'')}
 if(n<1e6){const k=Math.floor(n/1000),r=n%1000;return (k===1?'ein':numDe(k))+'tausend'+(r?numDe(r):'')}return String(n)}
 const digitsDe=s=>String(s).replace(/(\d+)[.,](\d+)/g,'$1 komma $2').replace(/\d+/g,m=>m.length>6?m:numDe(+m)).replace(/\beins (uhr|euro|jahr|mal)\b/gi,'ein $1');
-const norm=s=>digitsDe(String(s)).toLowerCase().replace(/[.,!?¿¡"'’‚‘„“”«»;:()–—-]/g,' ').replace(/ß/g,'ss').replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u').replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ı/g,'i').replace(/i̇/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ç/g,'c').replace(/\s+/g,' ').trim();
+const EN1=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],EN10=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function numEn(n){if(n<20)return EN1[n];if(n<100)return EN10[Math.floor(n/10)]+(n%10?' '+EN1[n%10]:'');if(n<1000)return EN1[Math.floor(n/100)]+' hundred'+(n%100?' '+numEn(n%100):'');if(n<1e6)return numEn(Math.floor(n/1000))+' thousand'+(n%1000?' '+numEn(n%1000):'');return String(n)}
+const RU1=['ноль','один','два','три','четыре','пять','шесть','семь','восемь','девять','десять','одиннадцать','двенадцать','тринадцать','четырнадцать','пятнадцать','шестнадцать','семнадцать','восемнадцать','девятнадцать'],RU10=['','','двадцать','тридцать','сорок','пятьдесят','шестьдесят','семьдесят','восемьдесят','девяносто'],RU100=['','сто','двести','триста','четыреста','пятьсот','шестьсот','семьсот','восемьсот','девятьсот'];
+function numRu(n){if(n<20)return RU1[n];if(n<100)return RU10[Math.floor(n/10)]+(n%10?' '+RU1[n%10]:'');if(n<1000)return RU100[Math.floor(n/100)]+(n%100?' '+numRu(n%100):'');if(n<1e6){const k=Math.floor(n/1000),r=n%1000,k1=k%10,k2=k%100;const w=k===1?'тысяча':(k1>=2&&k1<=4&&!(k2>=12&&k2<=14))?'тысячи':'тысяч';return (k===1?'':numRu(k)+' ')+w+(r?' '+numRu(r):'')}return String(n)}
+const digitsEn=s=>String(s).replace(/\d+/g,m=>m.length>6?m:numEn(+m));
+const digitsRu=s=>String(s).replace(/\d+/g,m=>m.length>6?m:numRu(+m));
+/* Russian: compare in Latin letters so learners without a Cyrillic keyboard can type "privet" for "привет" */
+const RUL={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
+const ruLat=s=>s.replace(/[а-яё]/g,c=>RUL[c]).replace(/kh/g,'h').replace(/shch/g,'sch').replace(/iy\b/g,'y').replace(/yy/g,'y').replace(/j/g,'y').replace(/x/g,'h').replace(/yo/g,'e');
+const EN_C=[[/\bi'm\b/g,'i am'],[/\b(you|we|they)'re\b/g,'$1 are'],[/\b(he|she|it|that|there|what|who|where)'s\b/g,'$1 is'],[/\b(i|you|we|they)'ve\b/g,'$1 have'],[/\b(i|you|he|she|we|they|it)'ll\b/g,'$1 will'],[/\b(i|you|he|she|we|they)'d\b/g,'$1 would'],[/\bcan't\b/g,'cannot'],[/\bcan not\b/g,'cannot'],[/\bwon't\b/g,'will not'],[/\bshan't\b/g,'shall not'],[/\b(\w+)n't\b/g,'$1 not']];
+const enExpand=s=>EN_C.reduce((t,[r,v])=>t.replace(r,v),s.replace(/[’‘]/g,"'"));
+const foldCommon=s=>s.replace(/[.,!?¿¡"'’‚‘„“”«»;:()–—-]/g,' ').replace(/ı/g,'i').replace(/i̇/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ç/g,'c').replace(/\s+/g,' ').trim();
+const normDe=s=>foldCommon(digitsDe(String(s)).toLowerCase().replace(/ß/g,'ss').replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u').replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u'));
+const normEn=s=>foldCommon(enExpand(digitsEn(String(s)).toLowerCase()).replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u'));
+const normRu=s=>foldCommon(ruLat(digitsRu(String(s)).toLowerCase()).replace(/ö/g,'o').replace(/ü/g,'u'));
+const norm=COURSE==='ru'?normRu:COURSE==='en'?normEn:normDe;
 const lev=(a,b)=>{const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
 const words=s=>s.replace(/[.,!?;:„“"]/g,'').split(/\s+/).filter(Boolean);
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
@@ -73,8 +103,13 @@ const DEF={v:4,xp:0,days:{},goal:20,streak:0,best:0,lastDay:null,freezes:2,units
 stats:{lessons:0,perfect:0,listen:0,speak:0,correct:0,cards:0},daily:{},badges:{},remind:{on:false,h:20,m:0}};
 function migrate(s){const raw=s||{};s=Object.assign(clone(DEF),raw);s.stats=Object.assign(clone(DEF.stats),raw.stats||{});s.remind=Object.assign(clone(DEF.remind),raw.remind||{});
 if((raw.v||0)<4){s.units={};s.leg={};const old=raw.level||'A1';s.level=['B1','B2','C1','C2'].includes(old)?'S5':'S1';s.custom=[];s.gen={}}
-if(s.level==='X')s.level='S5';s.custom=(s.custom||[]).map(u=>u.lv==='X'?Object.assign({},u,{lv:'S5'}):u);if(!LEVELS.some(l=>l.k===s.level))s.level='S1';s.v=4;return s}
-let st=migrate(JSON.parse(lsGet(KEY,'null')));
+if(s.level==='X')s.level='S5';s.custom=(s.custom||[]).map(u=>u.lv==='X'?Object.assign({},u,{lv:'S5'}):u);s.course=s.course||'de';s.bank=s.bank||{};if(s.course===COURSE&&!LEVELS.some(l=>l.k===s.level))s.level='S1';s.v=4;return s}
+/* per-course progress: the active course lives at the top level, the others wait in st.bank */
+const CK=['units','items','mistakes','leg','level','custom','gen','coach','blitz','onboarded'];
+const freshCourse=()=>({units:{},items:{},mistakes:[],leg:{},level:'S1',custom:[],gen:{},coach:{},blitz:0,onboarded:false});
+function packCourse(s){const f=freshCourse(),o={};for(const k of CK)o[k]=clone(s[k]===undefined?f[k]:s[k]);return o}
+function useCourse(s,c){s.course=s.course||'de';s.bank=s.bank||{};if(s.course===c)return false;s.bank[s.course]=packCourse(s);Object.assign(s,freshCourse(),clone(s.bank[c]||{}));delete s.bank[c];s.course=c;if(!LEVELS.some(l=>l.k===s.level))s.level='S1';return true}
+let st=migrate(JSON.parse(lsGet(KEY,'null')));const swapped=useCourse(st,COURSE);
 let note='';
 function save(){st.ts=Date.now();lsSet(KEY,JSON.stringify(st));schedulePush()}
 function checkStreak(){if(!st.lastDay)return;const gap=dayDiff(st.lastDay,today())-1;if(gap<=0)return;if(st.streak>0&&gap<=st.freezes){st.freezes-=gap;st.lastDay=addDays(today(),-1);note=gap+' gün kaçırdın, seri dondurma serini korudu.'}else{if(st.streak>0)note='Serin sıfırlandı. Bugün yeni bir seri başlatalım!';st.streak=0}save()}
@@ -104,18 +139,24 @@ for(const [id,t] of BADGES.map(b=>[b[0],b[1]]))if(!st.badges[id]&&BADGES.find(b=
 if(msgs.length){toast(`${brezi('wow')}<div><b>${msgs.length>1?'Tebrikler!':'Görev tamam!'}</b><span>${esc(msgs.join(' · '))}${bonus?' · +'+bonus+' XP':''}</span></div>`);setTimeout(()=>sfx('done'),200);save()}}
 
 /* ---------- merge (two devices) ---------- */
-function mergeState(a,b){const n=b.ts>a.ts?b:a,o=n===a?b:a,r=clone(n);
-r.xp=Math.max(a.xp||0,b.xp||0);
-r.days=Object.assign({},o.days);for(const [d,v] of Object.entries(n.days||{}))r.days[d]=Math.max(v,r.days[d]||0);
+function mergeCourse(ca,cb,aNewer){const n=aNewer?ca:cb,o=aNewer?cb:ca,r=Object.assign(freshCourse(),clone(o),clone(n));
 r.units=Object.assign({},o.units);for(const [k,v] of Object.entries(n.units||{}))r.units[k]=Math.max(v,r.units[k]||0);
-r.leg=Object.assign({},o.leg,n.leg);r.coach=Object.assign({},o.coach,n.coach);r.blitz=Math.max(a.blitz||0,b.blitz||0);r.gen=Object.assign({},o.gen,n.gen);
+r.leg=Object.assign({},o.leg,n.leg);r.coach=Object.assign({},o.coach,n.coach);r.gen=Object.assign({},o.gen,n.gen);r.blitz=Math.max(ca.blitz||0,cb.blitz||0);
 r.items=clone(o.items||{});for(const [k,v] of Object.entries(n.items||{})){const p=r.items[k];if(!p||(v.seen||0)>=(p.seen||0))r.items[k]=v}
 r.mistakes=[...new Set([...(n.mistakes||[]),...(o.mistakes||[])])].filter(d=>!(r.items[d]&&r.items[d].s>=2));
 const ids=new Set((n.custom||[]).map(c=>c.id));r.custom=[...(n.custom||[]),...(o.custom||[]).filter(c=>!ids.has(c.id))];
+r.level=n.level||o.level||'S1';r.onboarded=!!(ca.onboarded||cb.onboarded);return r}
+function mergeState(a,b){const aNewer=!((b.ts||0)>(a.ts||0)),n=aNewer?a:b,o=aNewer?b:a,r=clone(n);
+r.xp=Math.max(a.xp||0,b.xp||0);
+r.days=Object.assign({},o.days);for(const [d,v] of Object.entries(n.days||{}))r.days[d]=Math.max(v,r.days[d]||0);
 const la=a.lastDay||'',lb=b.lastDay||'',s=la>lb?a:lb>la?b:((a.streak||0)>=(b.streak||0)?a:b);r.streak=s.streak;r.lastDay=s.lastDay;r.freezes=s.freezes;r.best=Math.max(a.best||0,b.best||0);
 r.stats=Object.assign({},o.stats);for(const [k,v] of Object.entries(n.stats||{}))r.stats[k]=Math.max(v||0,r.stats[k]||0);r.badges=Object.assign({},o.badges,n.badges);
 if(a.daily&&b.daily&&a.daily.d===b.daily.d){const x=Object.assign({},a.daily);for(const [k,v] of Object.entries(b.daily))x[k]=typeof v==='number'?Math.max(v,x[k]||0):k==='claimed'?[...new Set([...(x.claimed||[]),...v])]:v;r.daily=x}else r.daily=(a.daily&&b.daily?(a.daily.d>b.daily.d?a.daily:b.daily):(a.daily||b.daily||{}));
-r.onboarded=a.onboarded||b.onboarded;r.ts=Math.max(a.ts||0,b.ts||0);return r}
+/* every course on both sides, then unpack the newer side's active course */
+const A=Object.assign({},a.bank||{},{[a.course||'de']:packCourse(a)}),B=Object.assign({},b.bank||{},{[b.course||'de']:packCourse(b)});
+r.bank={};for(const c of new Set([...Object.keys(A),...Object.keys(B)]))r.bank[c]=A[c]&&B[c]?mergeCourse(A[c],B[c],aNewer):clone(A[c]||B[c]);
+r.course=n.course||'de';Object.assign(r,r.bank[r.course]);delete r.bank[r.course];
+r.ts=Math.max(a.ts||0,b.ts||0);return r}
 
 /* ---------- cloud sync (Supabase) ---------- */
 const SB=(CFG.supabaseUrl&&CFG.supabaseAnonKey&&window.supabase)?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
@@ -125,7 +166,9 @@ async function push(){if(!SB||!USER)return;if(pushing){pushAgain=true;return}pus
 try{const {error}=await SB.from('progress').upsert({user_id:USER.id,data:st,updated_at:new Date().toISOString()});if(error)throw error;sync={state:'ok',at:Date.now(),msg:''}}catch(e){sync={state:'err',at:sync.at,msg:'Kaydedilemedi, internet gelince tekrar denenecek.'}}
 pushing=false;if(pushAgain){pushAgain=false;push()}if(view==='me'&&!L)render()}
 async function pull(){if(!SB||!USER)return;try{const {data,error}=await SB.from('progress').select('data').eq('user_id',USER.id).maybeSingle();if(error)throw error;
-if(data&&data.data){const remote=migrate(data.data),merged=mergeState(st,remote);const changed=JSON.stringify(merged)!==JSON.stringify(remote);st=merged;lsSet(KEY,JSON.stringify(st));if(changed)push();else sync={state:'ok',at:Date.now(),msg:''}}else push();
+const foreign=st.owner&&st.owner!==USER.id;
+if(data&&data.data){const remote=migrate(data.data),merged=foreign?remote:mergeState(st,remote);useCourse(merged,COURSE);merged.owner=USER.id;const changed=JSON.stringify(merged)!==JSON.stringify(remote);st=merged;lsSet(KEY,JSON.stringify(st));if(changed)push();else sync={state:'ok',at:Date.now(),msg:''}}
+else{if(foreign){st=migrate(null);useCourse(st,COURSE)}st.owner=USER.id;lsSet(KEY,JSON.stringify(st));push()}
 rebuild();checkStreak();if(st.onboarded)$('#modal').hidden=true;if(!L)render()}catch(e){sync={state:'err',at:sync.at,msg:'Sunucuya ulaşılamadı.'};if(!L)render()}}
 if(SB){SB.auth.onAuthStateChange((ev,session)=>{const u=session&&session.user||null;const was=USER&&USER.id;USER=u;if(u&&u.id!==was){sync.state='ok';pull()}if(!u){sync={state:'out',at:0,msg:''};if(!L)render()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&USER)pull()});window.addEventListener('online',()=>{if(USER)push()})}
@@ -143,18 +186,18 @@ let sayTimer=0;
 function stopSay(){clearTimeout(sayTimer);sayTimer=0;try{NTTS&&NTTS.stop&&NTTS.stop().catch(()=>{})}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{if(gAudio){gAudio.pause();gAudio.onended=null}}catch(e){}gQueue=[]}
 function sayLater(text,ms){clearTimeout(sayTimer);sayTimer=setTimeout(()=>{sayTimer=0;say(text)},ms)}
 function say(text,slow){clearTimeout(sayTimer);sayTimer=0;const r=Math.max(.5,Math.min(1.5,(slow?.7:1)*st.rate));
-if(NTTS){NTTS.stop&&NTTS.stop().catch(()=>{});NTTS.speak({text,lang:'de-DE',rate:r,pitch:1,volume:1,category:'ambient'}).catch(()=>webSay(text,r));return}webSay(text,r)}
+if(NTTS){NTTS.stop&&NTTS.stop().catch(()=>{});NTTS.speak({text,lang:LG.bcp,rate:r,pitch:1,volume:1,category:'ambient'}).catch(()=>webSay(text,r));return}webSay(text,r)}
 /* web voices: rank installed German voices; fall back to Google's online voice when only robotic ones exist */
-let deVoices=[];const vScore=v=>(/natural|neural|online|wavenet/i.test(v.name)?6:0)+(/google/i.test(v.name)?5:0)+(/premium|enhanced|erweitert/i.test(v.name)?5:0)+(/^de[-_]DE/i.test(v.lang)?1:0)+(v.localService===false?1:0)-(/hedda|stefan|desktop|espeak|compact/i.test(v.name)?3:0);
-function pickVoice(){try{deVoices=speechSynthesis.getVoices().filter(x=>/^de/i.test(x.lang)).sort((a,b)=>vScore(b)-vScore(a))}catch(e){deVoices=[]}}
+let deVoices=[];const vScore=v=>(/natural|neural|online|wavenet/i.test(v.name)?6:0)+(/google/i.test(v.name)?5:0)+(/premium|enhanced|erweitert/i.test(v.name)?5:0)+(new RegExp('^'+LG.bcp.replace('-','[-_]'),'i').test(v.lang)?1:0)+(v.localService===false?1:0)-(/hedda|stefan|desktop|espeak|compact/i.test(v.name)?3:0);
+function pickVoice(){try{deVoices=speechSynthesis.getVoices().filter(x=>new RegExp('^'+LG.tl,'i').test(x.lang)).sort((a,b)=>vScore(b)-vScore(a))}catch(e){deVoices=[]}}
 if('speechSynthesis' in window){pickVoice();try{speechSynthesis.onvoiceschanged=()=>{pickVoice();if(view==='me'&&!L)render()}}catch(e){}}
 function webVoice(){const w=st.voice||'auto';if(w==='gtts')return 'gtts';if(w!=='auto'){const v=deVoices.find(x=>x.name===w);if(v)return v}
 const best=deVoices[0];if(best&&vScore(best)>=5)return best;return navigator.onLine!==false?'gtts':(best||null)}
 let gAudio=null,gQueue=[];
 function gChunks(t){const out=[];let cur='';for(const w of String(t).split(/\s+/)){if((cur+' '+w).trim().length>180){out.push(cur.trim());cur=w}else cur+=' '+w}if(cur.trim())out.push(cur.trim());return out}
 function gPlay(r,fail){const t=gQueue.shift();if(!t)return;try{if(!gAudio)gAudio=new Audio();gAudio.onended=()=>gPlay(r,fail);gAudio.onerror=()=>{gAudio.onended=null;fail()};
-gAudio.src='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=de&ttsspeed='+(r<.9?'0.3':'1')+'&q='+encodeURIComponent(t);gAudio.playbackRate=r>=.9?Math.min(1.5,r):1;const pr=gAudio.play();if(pr&&pr.catch)pr.catch(()=>{gAudio.onended=null;fail()})}catch(e){fail()}}
-function synthSay(text,r,v){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';if(v&&v!=='gtts')u.voice=v;u.rate=r;speechSynthesis.speak(u)}catch(e){}}
+gAudio.src='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+LG.tl+'&ttsspeed='+(r<.9?'0.3':'1')+'&q='+encodeURIComponent(t);gAudio.playbackRate=r>=.9?Math.min(1.5,r):1;const pr=gAudio.play();if(pr&&pr.catch)pr.catch(()=>{gAudio.onended=null;fail()})}catch(e){fail()}}
+function synthSay(text,r,v){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=LG.bcp;if(v&&v!=='gtts')u.voice=v;u.rate=r;speechSynthesis.speak(u)}catch(e){}}
 function webSay(text,r){try{speechSynthesis.cancel()}catch(e){}try{if(gAudio){gAudio.pause();gAudio.onended=null}}catch(e){}
 const v=webVoice();if(v==='gtts'){gQueue=gChunks(text);let done=false;gPlay(r,()=>{if(done)return;done=true;gQueue=[];synthSay(text,r,deVoices[0])});return}synthSay(text,r,v)}
 const WSR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -166,17 +209,17 @@ if(!this.warm&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){try{
 async once(onPartial){
 /* every native call gets a time limit: the plugin sometimes never answers on a second start, which froze the screen */
 if(AHS){let h=null;try{h=await tmo(AHS.addListener('partial',d=>{onPartial&&onPartial(d&&d.text||'')}),1000,null)}catch(e){}
-try{const r=await Promise.race([AHS.start({language:'de-DE'}),sleep(20000).then(()=>({timeout:true}))]);if(r&&r.timeout){tmo(AHS.cancel(),800);return ''}return (r&&r.text)||''}
+try{const r=await Promise.race([AHS.start({language:LG.bcp}),sleep(20000).then(()=>({timeout:true}))]);if(r&&r.timeout){tmo(AHS.cancel(),800);return ''}return (r&&r.text)||''}
 catch(e){const c=e&&e.code;if(c==='denied')throw {code:'denied'};throw {code:c||'native',msg:String(e&&e.message||e)}}
 finally{try{h&&h.remove&&h.remove()}catch(e){}}}
 if(NSR){const l=await tmo(NSR.isListening(),800,null);if(l&&l.listening){await tmo(NSR.stop(),800);await sleep(300)}
 const cancel=new Promise(r=>{this.cancel=()=>r({cancelled:true})});
-try{const r=await Promise.race([NSR.start({language:'de-DE',maxResults:3,partialResults:false,popup:false}),cancel,sleep(10000).then(()=>({cancelled:true}))]);
+try{const r=await Promise.race([NSR.start({language:LG.bcp,maxResults:3,partialResults:false,popup:false}),cancel,sleep(10000).then(()=>({cancelled:true}))]);
 if(r&&r.cancelled){await tmo(NSR.stop(),800);return ''}return (r&&r.matches&&r.matches[0])||''}
 catch(e){const m=String(e&&e.message||e);if(/no match|didn.t understand|timeout|No speech/i.test(m))return '';throw {code:'native',msg:m}}
 finally{this.cancel=null}}
 try{if(this.rec){this.rec.abort();this.rec=null;await sleep(200)}}catch(e){}
-return await new Promise((res,rej)=>{const rec=new WSR();this.rec=rec;rec.lang='de-DE';rec.interimResults=true;rec.maxAlternatives=1;let fin='',inter='',err=null,done=false;
+return await new Promise((res,rej)=>{const rec=new WSR();this.rec=rec;rec.lang=LG.bcp;rec.interimResults=true;rec.maxAlternatives=1;let fin='',inter='',err=null,done=false;
 const end=v=>{if(done)return;done=true;clearTimeout(tm);this.cancel=null;v&&v.err?rej(v.err):res(v.t)};
 const tm=setTimeout(()=>{try{rec.abort()}catch(e){}end({t:(fin||inter).trim()})},15000);
 this.cancel=()=>{try{rec.abort()}catch(e){}end({t:(fin||inter).trim()})};
@@ -230,10 +273,10 @@ const LVRULE={A1:'Sehr einfache Sätze, höchstens 2 kurze Sätze, nur Präsens.
 const genBusy={};
 async function genUnit(u){if(content(u))return true;if(!hasAI()){note='Kendi konunu hazırlamak için Profil sekmesine bir API anahtarı ekle.';render();return false}
 genBusy[u.id]=true;render();const long=['B2','C1','C2'].includes(CEFR[u.lv]);
-try{const r=await aiJson(`Du erstellst Lernmaterial für eine Person mit Muttersprache Türkisch, die Deutsch lernt.
+try{const r=await aiJson(`Du erstellst Lernmaterial für eine Person mit Muttersprache Türkisch, die ${({de:'Deutsch',en:'Englisch',ru:'Russisch'})[COURSE]} lernt.
 Niveau: ${CEFR[u.lv]} (GER). Thema: ${u.t}.
 Antworte NUR mit JSON in genau dieser Form:
-{"tip":"<Türkçe, 2-4 kısa cümlelik dilbilgisi veya kullanım notu, içinde bir Almanca örnek>","items":[{"de":"<Deutsch>","tr":["<en iyi Türkçe karşılık>","<alternatif>"]}]}
+{"tip":"<Türkçe, 2-4 kısa cümlelik dilbilgisi veya kullanım notu, içinde bir ${LG.name} örnek>","items":[{"de":"<Satz auf ${({de:'Deutsch',en:'Englisch',ru:'Russisch'})[COURSE]}>","tr":["<en iyi Türkçe karşılık>","<alternatif>"]}]}
 Regeln: genau 14 items. 4 Wörter oder feste Wendungen (Nomen immer mit Artikel), 10 vollständige, natürliche Sätze typisch für Niveau ${CEFR[u.lv]}. Sätze höchstens ${long?16:11} Wörter. "tr": 1 bis 3 natürliche türkische Übersetzungen. Keine Anführungszeichen in den Texten, keine Klammern, keine Duplikate.`,2200);
 const seen=new Set();const items=(r&&Array.isArray(r.items)?r.items:[]).map(x=>{const de=String(x&&x.de||'').replace(/\s+/g,' ').trim();const tr=(Array.isArray(x&&x.tr)?x.tr:[x&&x.tr]).map(t=>String(t||'').replace(/\//g,',').trim()).filter(Boolean).slice(0,3);return de&&tr.length?[de,tr.join('/')]:null}).filter(x=>x&&!seen.has(x[0])&&seen.add(x[0])&&!BYDE[x[0]]);
 if(items.length<8)throw {code:'thin'};st.gen[u.id]={tip:String(r.tip||'').trim(),items};save();rebuild();delete genBusy[u.id];return true}
@@ -242,8 +285,8 @@ catch(e){delete genBusy[u.id];note=e&&e.code==='thin'||e&&e.code==='invalid_json
 /* ---------- shell ---------- */
 let expanded=null,view='learn',wordQ='',confirmReset=false,openTip=null,newTopic='',authMsg='',authBusy=false,remMsg='';
 const TABS=[['learn','Öğren','map'],['practice','Pratik','gym'],['quests','Görevler','star'],['words','Kelimeler','book'],['me','Profil','me']];
-function nav(){const cur=view==='chat'?'practice':view;const h=TABS.map(([k,l,i])=>`<button class="tab" data-tab="${k}" aria-current="${cur===k}">${I[i]}<span>${l}</span></button>`).join('');$('#tabs').innerHTML=h;$('#rail').innerHTML=`<div class="brand">${brezi()}<span>Almanca Hattı</span></div>`+h;
-const lv=LEVELS.find(l=>l.k===st.level);$('#top').innerHTML=`<div class="brand">${brezi()}<span>${lv.cefr}</span></div><span class="stat" style="color:#f07d00" title="Günlük seri">${I.flame}${st.streak}</span><span class="stat" style="color:#3a8be0" title="Seri dondurma">${I.snow}${st.freezes}</span><span class="stat" style="color:var(--sunInk)" title="Bugünkü XP">${I.bolt}${todayXp()}</span>`}
+function nav(){const cur=view==='chat'?'practice':view;const h=TABS.map(([k,l,i])=>`<button class="tab" data-tab="${k}" aria-current="${cur===k}">${I[i]}<span>${l}</span></button>`).join('');$('#tabs').innerHTML=h;$('#rail').innerHTML=`<div class="brand">${brezi()}<span>${LG.name} Hattı</span></div><button class="coursebtn wide" data-coursepick="1">${LG.flag} ${LG.name}<small>Dil değiştir</small></button>`+h;
+const lv=LEVELS.find(l=>l.k===st.level);$('#top').innerHTML=`<button class="coursebtn" data-coursepick="1" aria-label="Dil seç: şu an ${LG.name}"><span class="cflag">${LG.flag}</span><span>${lv.cefr}</span></button><span class="stat" style="color:#f07d00" title="Günlük seri">${I.flame}${st.streak}</span><span class="stat" style="color:#3a8be0" title="Seri dondurma">${I.snow}${st.freezes}</span><span class="stat" style="color:var(--sunInk)" title="Bugünkü XP">${I.bolt}${todayXp()}</span>`}
 const GREET=[['Hallo! Schön, dass du da bist.','Merhaba! İyi ki geldin.'],["Los geht's!",'Hadi başlayalım!'],['Übung macht den Meister.','Usta olmak için pratik şart.'],['Heute lernen wir etwas Neues.','Bugün yeni bir şey öğreniyoruz.']];
 function questList(compact){const d=day();return quests().map(q=>{const Q=QDEF[q],n=Q.n(),v=Math.min(n,Q.v(d)),ok=d.claimed.includes(q);return `<div class="quest${ok?' ok':''}"><div class="qtop"><b>${esc(Q.t(n))}</b><span>${ok?'✓':v+'/'+n}</span></div><div class="pbar" style="--lc:${ok?'var(--ok)':'var(--sun)'}"><i style="width:${v/n*100}%"></i></div></div>`}).join('')}
 function side(){const x=todayXp(),p=Math.min(1,x/st.goal),C=2*Math.PI*44,g=GREET[new Date().getDate()%GREET.length];
@@ -259,7 +302,7 @@ return `<div class="week">${ds.map((d,i)=>`<div class="bar ${d===t?'today':''} $
 function srErr(e){const c=e&&e.code;if(c==='denied')return NATIVE?'Mikrofon izni verilmedi. Telefon ayarlarından izin verebilirsin.':'Mikrofon izni verilmedi. Adres çubuğundaki kilit simgesinden mikrofona izin ver.';
 if(c==='network')return 'Tarayıcı ses tanıma sunucusuna bağlanamadı. Bu özellik Chrome ve Edge’de çalışır; Brave, Opera ve Firefox desteklemiyor.';
 if(c==='audio-capture')return 'Mikrofon bulunamadı. Bilgisayarına mikrofon bağlı mı?';
-if(c==='language-not-supported')return 'Bu tarayıcı Almanca ses tanımayı desteklemiyor. Chrome veya Edge dene.';
+if(c==='language-not-supported')return 'Bu tarayıcı '+LG.name+' ses tanımayı desteklemiyor. Chrome veya Edge dene.';
 return 'Ses tanıma başlatılamadı ('+(c||'?')+'). Tekrar dokun.'}
 /* ---------- app updates (Android) ---------- */
 const PAGES='https://erendevv.github.io/almanca-hatti/',APK_URL='https://github.com/Erendevv/almanca-hatti/releases/download/latest/AlmancaHatti.apk';
@@ -299,9 +342,9 @@ const cards=[['mistakes','Hatalarını tekrar et',mis.length?mis.length+' ifade 
 ['cards','Kelime kartları','Kartı çevir, bildiğini işaretle','book','#ffa26b',L0.length>=4],
 ['weak','Zayıf kelimeler','En az bildiğin 8 ifade','gym','#ffb347',L0.length>=4],
 ['listen','Dinleme pratiği','Duyduğunu yerleştir','ear','#7cb8ff',L0.length>=4&&hasAudio()],
-['speak','Konuşma pratiği',SR.ok?'Mikrofona Almanca söyle':'Bu tarayıcıda ses tanıma yok','mic','#7fd69a',L0.length>=4&&SR.ok],
+['speak','Konuşma pratiği',SR.ok?'Mikrofona '+LG.name+' söyle':'Bu tarayıcıda ses tanıma yok','mic','#7fd69a',L0.length>=4&&SR.ok],
 ['legend','Efsane karışık test','Hata hakkı yok, +20 XP','star','#ff8cc0',L0.length>=8]];
-if(hasAI())cards.push(['chat','AI sohbet','Kendi API anahtarınla rol yapma','chat','#b996ff',true],['story','AI hikaye','Kendi API anahtarınla kısa hikaye','open','#9aa6ff',true]);
+if(hasAI()&&COURSE==='de')cards.push(['chat','AI sohbet','Kendi API anahtarınla rol yapma','chat','#b996ff',true],['story','AI hikaye','Kendi API anahtarınla kısa hikaye','open','#9aa6ff',true]);
 const sc=todayScn(),cd=st.coach||{},doneT=sc&&cd[sc.id]===today();
 const hero=sc?`<div class="coachhero"><div class="chtop"><span class="chic">${sc.ic}</span><div><small>Sıradaki konuşma · ${SCN.indexOf(sc)+1}/${SCN.length} · ${esc(sc.lv)}</small><h2>${esc(sc.t)}</h2></div></div><p>${esc(sc.intro)} Karşındakine sesli cevap ver; takılırsan Türkçe yardım alırsın.</p><div class="row2"><button class="go" data-coach="${sc.id}">${doneT?'Tekrar konuş':'Konuşmaya başla'}</button>${doneT?'<span class="chdone">✓ Bugün tamamlandı</span>':`<span class="note">${sc.turns.length} tur · 5–10 dk</span>`}</div></div>
 <div class="chips scnlist" role="list">${SCN.map((x,i)=>`<button class="chip" data-coach="${x.id}" role="listitem" aria-current="${x===sc}">${i+1}. ${x.ic} ${esc(x.t)}${cd[x.id]?' ✓':''}</button>`).join('')}</div>`:'';
@@ -319,7 +362,7 @@ return `<div class="wrap"><div class="head"><h1>Görevler</h1><p>Her gün 3 yeni
 
 /* ---------- words ---------- */
 function wordsV(){const L0=learned(),q=norm(wordQ),list=L0.filter(i=>!q||norm(i.de).includes(q)||i.trs.some(t=>norm(t).includes(q)));
-return `<div class="wrap"><div class="head" style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><div><h1>Kelime defteri</h1><p>${L0.length} / ${ALL.length} ifade öğrenildi.</p></div>${L0.length>=4?'<button class="go" data-prac="cards">Kartlarla çalış</button>':''}</div><input type="search" id="wq" placeholder="Almanca veya Türkçe ara" value="${esc(wordQ)}" style="margin:12px 0">
+return `<div class="wrap"><div class="head" style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><div><h1>Kelime defteri</h1><p>${L0.length} / ${ALL.length} ifade öğrenildi.</p></div>${L0.length>=4?'<button class="go" data-prac="cards">Kartlarla çalış</button>':''}</div><input type="search" id="wq" placeholder="${LG.name} veya Türkçe ara" value="${esc(wordQ)}" style="margin:12px 0">
 ${L0.length?`<div>${list.slice(0,400).map(i=>{const s=st.items[i.de].s||0;return `<div class="wrow"><button class="icon" data-say="${esc(i.de)}" aria-label="Dinle">${I.spk}</button><div><b>${esc(i.de)}</b><span class="tag" style="--lc:${LC[i.lv]}">${i.cefr}</span><small>${esc(i.trs.join(', '))}</small></div><div class="str">${[1,2,3,4,5].map(n=>`<i class="${s>=n?'on':''}"></i>`).join('')}</div></div>`}).join('')||'<p class="note">Eşleşen ifade yok.</p>'}</div>`:'<div class="empty">Ders bitirdikçe kelimeler burada birikir.</div>'}</div>`}
 
 /* ---------- profile ---------- */
@@ -347,16 +390,24 @@ ${k?`<div style="font-weight:800;margin:16px 0 8px">Sohbette Türkçe çeviri</d
 
 /* ---------- reminders (free, on-device) ---------- */
 const NLN=NATIVE?plug('LocalNotifications'):null;
-const REM_TXT=[['Brezi seni bekliyor!','Günlük Almanca dersini yapmadın. 5 dakika yeter.'],['Serini koru!','Bugünkü dersini bitir, serin bozulmasın.'],['Hallo! Zeit für Deutsch.','Bugün birkaç yeni ifade öğrenelim mi?']];
+const REM_TXT=[['Brezi seni bekliyor!','Günlük '+LG.name+' dersini yapmadın. 5 dakika yeter.'],['Serini koru!','Bugünkü dersini bitir, serin bozulmasın.'],['Hallo! Zeit für Deutsch.','Bugün birkaç yeni ifade öğrenelim mi?']];
 async function applyRemind(){if(!NLN)return;try{await NLN.cancel({notifications:[{id:1}]}).catch(()=>{});if(!st.remind.on)return;
 let p=await NLN.checkPermissions();if(p.display!=='granted')p=await NLN.requestPermissions();if(p.display!=='granted'){st.remind.on=false;save();remMsg='Bildirim izni verilmedi. Telefon ayarlarından izin verebilirsin.';return}
 const t=REM_TXT[Math.floor(Math.random()*REM_TXT.length)];await NLN.schedule({notifications:[{id:1,title:t[0],body:t[1],schedule:{on:{hour:st.remind.h,minute:st.remind.m},allowWhileIdle:false},smallIcon:'ic_stat_notify',iconColor:'#FFC93C'}]});remMsg='Hatırlatma her gün '+pad(st.remind.h)+':'+pad(st.remind.m)+' için kuruldu.'}catch(e){remMsg='Hatırlatma kurulamadı.'}}
 
 /* ---------- onboarding ---------- */
 function onboard(){if(st.onboarded||!$('#ov').hidden)return;const m=$('#modal');m.hidden=false;
-const opts=[['S1','Sıfırdan başla','Giriş bölümü: hiç Almanca bilmiyorum'],['S2','Biraz biliyorum','A1, 1. kısım: selamlaşma ve temel kelimeleri biliyorum'],['S3','Temel cümleleri kurabiliyorum','A1, 2. kısım'],['S4','Günlük konuşmayı anlıyorum','A2 bölümü'],['S5','Orta seviyeyim','B1 bölümü: kendimi rahat ifade edebiliyorum'],['S7','İyi seviyeyim','B2 bölümü: tartışabiliyor, haber okuyabiliyorum']];
-m.innerHTML=`<div class="mbox"><div style="display:flex;gap:12px;align-items:center">${brezi('wow')}<div><h2 style="font-size:26px">Hallo! Ben Brezi.</h2><p class="note" style="margin:4px 0 0">Nereden başlayalım? Bölümler arasında istediğin zaman geçebilirsin.</p></div></div><div class="lvpick">${opts.map(([k,t,d])=>`<button data-onb="${k}" style="--lc:${LC[k]}"><i>${LEVELS.find(l=>l.k===k).n}</i><span><b>${esc(t)}</b><small>${esc(d)}</small></span></button>`).join('')}</div>${SB&&!USER?`<details style="margin-top:16px"><summary class="note" style="font-weight:700">Zaten hesabın var mı? Giriş yap</summary>${authForm()}</details>`:''}</div>`}
+const opts=[['S1','Sıfırdan başla','Giriş bölümü: hiç '+LG.name+' bilmiyorum'],['S2','Biraz biliyorum','A1, 1. kısım: selamlaşma ve temel kelimeleri biliyorum'],['S3','Temel cümleleri kurabiliyorum','A1, 2. kısım'],['S4','Günlük konuşmayı anlıyorum','A2 bölümü'],['S5','Orta seviyeyim','B1 bölümü: kendimi rahat ifade edebiliyorum'],['S7','İyi seviyeyim','B2 bölümü: tartışabiliyor, haber okuyabiliyorum']];
+m.innerHTML=`<div class="mbox"><div style="display:flex;gap:12px;align-items:center">${brezi('wow')}<div><h2 style="font-size:26px">${LG.hello}! Ben Brezi.</h2><p class="note" style="margin:4px 0 0">Nereden başlayalım? Bölümler arasında istediğin zaman geçebilirsin.</p></div></div><div class="lvpick">${opts.filter(([k])=>LEVELS.some(l=>l.k===k)).map(([k,t,d])=>`<button data-onb="${k}" style="--lc:${LC[k]}"><i>${LEVELS.find(l=>l.k===k).n}</i><span><b>${esc(t)}</b><small>${esc(d)}</small></span></button>`).join('')}</div>${SB&&!USER?`<details style="margin-top:16px"><summary class="note" style="font-weight:700">Zaten hesabın var mı? Giriş yap</summary>${authForm()}</details>`:''}</div>`}
 
+
+/* ---------- course picker ---------- */
+function courseDone(c){const u=c===COURSE?st.units:((st.bank||{})[c]||{}).units||{};return Object.values(u).filter(v=>v>=LESSONS).length}
+function coursePick(){const m=$('#modal');m.hidden=false;
+m.innerHTML=`<div class="mbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="font-size:24px">Hangi dili çalışalım?</h2><button class="icon" data-mclose="1" aria-label="Kapat">${I.x}</button></div>
+<p class="note" style="margin:4px 0 12px">Her dilin ilerlemesi ayrı tutulur. Serin ve XP’n ortak.</p><div class="lvpick">${Object.entries(LANGS).map(([c,L2])=>{const tot=L2.levels.reduce((a,l)=>a+l.total,0),d=courseDone(c);
+return `<button data-course="${c}" aria-current="${c===COURSE}"><i class="cflag">${L2.flag}</i><span><b>${L2.name}${c===COURSE?' · şu an':''}</b><small>${L2.levels.length} bölüm · ${tot} ünite${d?` · ${d} ünite bitti`:''}</small></span></button>`}).join('')}</div></div>`}
+function switchCourse(c){if(!LANGS[c])return;$('#modal').hidden=true;if(c===COURSE)return;stopSay();save();lsSet('ah-course',c);setTimeout(()=>location.reload(),150)}
 /* ---------- chat ---------- */
 const SCEN=[
 ['A1','cafe','Kafede','Sipariş ver, hesabı iste','Du bist Kellner in einem Café in Berlin. Der Gast möchte etwas bestellen.'],
@@ -422,10 +473,10 @@ function showEx(){if(L.queue[L.i].type==='speak'&&!L.speakMode&&(st.noSpeakUntil
 const bub=(txt,de,sub)=>`<div class="prompt">${brezi()}<div class="say">${de?`<button class="spk sm" data-say="${esc(de)}" aria-label="Dinle">${I.spk}</button>`:''}<span>${esc(txt)}${sub?`<button class="reveal" type="button" data-reveal="${esc(sub)}">Türkçesi</button>`:''}</span></div></div>`;
 const hintB=L.legendary?'':`<div class="hintrow"><button class="ghost hint" id="hint" type="button">💡 İpucu</button><div class="hintx" id="hintx" aria-live="polite"></div></div>`;
 const body=ex.type==='choose'?`<h3>Bu ne demek?</h3>${bub(it.de,it.de)}${optsH(ex)}`
-:ex.type==='rchoose'?`<h3>Almancası hangisi?</h3>${bub(it.tr)}${optsH(ex)}`
-:ex.type==='build'?`<h3>Almancaya çevir</h3>${bub(it.tr)}${tilesH(ex)}${hintB}`
+:ex.type==='rchoose'?`<h3>${LG.poss} hangisi?</h3>${bub(it.tr)}${optsH(ex)}`
+:ex.type==='build'?`<h3>${LG.dat} çevir</h3>${bub(it.tr)}${tilesH(ex)}${hintB}`
 :ex.type==='listen'?`<h3>Duyduğunu yerleştir</h3><div class="prompt">${brezi('wow')}<button class="spk" data-say="${esc(it.de)}" aria-label="Dinle">${I.spk}</button><button class="spk sm slow" data-slow="${esc(it.de)}" aria-label="Yavaş dinle">${I.slow}</button><button class="reveal big" type="button" data-reveal="${esc(it.tr)}">Türkçesini göster</button></div>${tilesH(ex)}${hintB}`
-:ex.type==='type'?`<h3>Almanca yaz</h3>${bub(it.tr)}<textarea id="tin" rows="3" placeholder="Almanca cevabın" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p class="note">ä, ö, ü, ß yerine ae, oe, ue, ss yazabilirsin.</p>${hintB}`
+:ex.type==='type'?`<h3>${LG.name} yaz</h3>${bub(it.tr)}<textarea id="tin" rows="3" placeholder="${LG.name} cevabın" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p class="note">${TYPE_TIP}</p>${hintB}`
 :ex.type==='speak'?`<h3>Yüksek sesle söyle</h3>${bub(it.de,it.de,it.tr)}<button class="mic" id="mic">${I.mic}<span>Konuşmak için dokun</span></button><div class="heard" id="heard"></div><button class="ghost" id="skipspk" style="margin-top:10px">Şu an konuşamıyorum</button>`
 :`<h3>Eşleştir</h3><div class="match">${(()=>{const A=shuf(ex.pairs),B=shuf(ex.pairs);return A.map((p,k)=>`<button class="opt" data-ml="${esc(p.de)}">${esc(p.de)}</button><button class="opt" data-mr="${esc(B[k].de)}">${esc(B[k].tr)}</button>`).join('')})()}</div>`;
 $('#ov').innerHTML=`<div class="ovtop"><button class="icon" id="quit" aria-label="Kapat">${I.x}</button><div class="prog"><i style="width:${L.i/L.queue.length*100}%"></i></div>${L.legendary?`<span class="inf" style="color:#c060a0">${I.star}Efsane</span>`:`<span class="inf" title="Sınırsız can">${I.inf}</span>`}</div><div class="stage"><div class="ex">${body}</div></div><div class="foot" id="foot"></div>`;
@@ -436,8 +487,8 @@ const ok=res.ok;f.className='foot '+(ok?'ok':'bad');
 f.innerHTML=`<div class="fin">${brezi(ok?'happy':'sad')}<div class="fb"><h4>${ok?(res.near?'Neredeyse!':['Harika!','Doğru!','Süpersin!','Sehr gut!'][Math.floor(Math.random()*4)]):'Doğru cevap:'}</h4>${!ok||res.near?`<p>${esc(res.correct)}</p>`:''}${ex.it&&ex.type!=='choose'?`<p class="note fbtr">${esc(ex.it.trs.join(' / '))}</p>`:ex.it&&ex.type==='choose'&&!ok?`<p class="note fbtr">${esc(ex.it.de)}</p>`:''}${res.near?'<p class="note">Küçük bir yazım hatası vardı, doğru saydım.</p>':''}<div class="fbtools">${ex.it?`<button data-say="${esc(ex.it.de)}">Dinle</button>`:''}${hasAI()&&ex.it?'<button id="explain">Cevabımı açıkla</button>':''}</div></div><button class="go check" id="next">Devam</button>${expl?'<div class="explain" id="expl"></div>':''}</div>`;
 if(expl)$('#expl').textContent=expl;$('#next').onclick=L.legendary&&!ok?failLegend:next;$('#next').focus();
 const eb=$('#explain');if(eb)eb.onclick=()=>explain(ex,res)}
-async function explain(ex,res){expl='Brezi düşünüyor…';foot(res);const t={choose:'Almanca → Türkçe anlam seçme',rchoose:'Türkçe → Almanca seçme',build:'Türkçe cümleyi Almanca kelimelerle kurma',listen:'Dinleyip Almanca cümleyi kurma',type:'Türkçe cümleyi Almanca yazma',speak:'Almanca cümleyi sesli söyleme'}[ex.type];
-try{expl=(await ai(`Sen Türkçe konuşan bir öğrenciye Almanca öğreten sabırlı ve sıcak bir öğretmensin.\nSeviye: ${ex.it.lv}\nAlıştırma türü: ${t}\nAlmanca ifade: ${ex.it.de}\nTürkçe anlamı: ${ex.it.trs.join(' / ')}\nÖğrencinin cevabı: ${res.given||'(boş)'}\nSonuç: ${res.ok?'doğru':'yanlış'}\nTürkçe olarak en fazla 4 kısa cümleyle açıkla: cevap neden ${res.ok?'doğru':'yanlış'}, ilgili dilbilgisi kuralı (artikel, hal ekleri, fiil çekimi, kelime sırası vb.) ve akılda kalıcı bir ipucu. Markdown, madde işareti veya başlık kullanma.`,{max:400})).trim()}catch(e){expl=aiErr(e)}
+async function explain(ex,res){expl='Brezi düşünüyor…';foot(res);const N=LG.name,t={choose:N+' → Türkçe anlam seçme',rchoose:'Türkçe → '+N+' seçme',build:'Türkçe cümleyi '+N+' kelimelerle kurma',listen:'Dinleyip '+N+' cümleyi kurma',type:'Türkçe cümleyi '+N+' yazma',speak:N+' cümleyi sesli söyleme'}[ex.type];
+try{expl=(await ai(`Sen Türkçe konuşan bir öğrenciye ${LG.name} öğreten sabırlı ve sıcak bir öğretmensin.\nSeviye: ${ex.it.lv}\nAlıştırma türü: ${t}\n${LG.name} ifade: ${ex.it.de}\nTürkçe anlamı: ${ex.it.trs.join(' / ')}\nÖğrencinin cevabı: ${res.given||'(boş)'}\nSonuç: ${res.ok?'doğru':'yanlış'}\nTürkçe olarak en fazla 4 kısa cümleyle açıkla: cevap neden ${res.ok?'doğru':'yanlış'}, ilgili dilbilgisi kuralı (artikel, hal ekleri, fiil çekimi, kelime sırası vb.) ve akılda kalıcı bir ipucu. Markdown, madde işareti veya başlık kullanma.`,{max:400})).trim()}catch(e){expl=aiErr(e)}
 if(L&&phase==='shown'&&L.queue[L.i]===ex)foot(res)}
 function setAns(v){answer=v;const b=$('#chk');if(b)b.disabled=!v}
 function bindEx(ex){const S=$('.stage');S.querySelectorAll('[data-reveal]').forEach(b=>b.onclick=()=>{const t=document.createElement('span');t.className='revealed'+(b.classList.contains('big')?' big':'');t.textContent=b.dataset.reveal;b.replaceWith(t)});
@@ -512,7 +563,7 @@ const f=$('#sf');f.className='foot '+(ok?'ok':'bad');f.innerHTML=`<div class="fi
 function cardsStart(){const Lr=learned();if(Lr.length<4)return;const due=Lr.filter(i=>(st.items[i.de].due||'')<=today());const rest=Lr.filter(i=>!due.includes(i)).sort((a,b)=>(st.items[a.de].s||0)-(st.items[b.de].s||0));
 const deck=shuf(due).concat(rest).slice(0,15);L={cards:true,deck,i:0,flip:false,know:0,t0:Date.now()};$('#ov').hidden=false;lockScroll(true);cardView()}
 function cardView(){const c=L.deck[L.i];$('#ov').innerHTML=`<div class="ovtop"><button class="icon" id="quit" aria-label="Kapat">${I.x}</button><div class="prog"><i style="width:${L.i/L.deck.length*100}%"></i></div><span class="note">${L.i+1}/${L.deck.length}</span></div>
-<div class="stage"><div class="ex"><button class="fcard${L.flip?' back':''}" id="flip"><span class="fside">${L.flip?'Türkçe':'Almanca'}</span><span class="fword">${esc(L.flip?c.trs.join(' / '):c.de)}</span>${L.flip?`<span class="fsub">${esc(c.de)}</span>`:'<span class="note">Çevirmek için dokun</span>'}</button><div class="row2" style="justify-content:center;margin-top:14px"><button class="spk sm" data-say="${esc(c.de)}" aria-label="Dinle">${I.spk}</button></div></div></div>
+<div class="stage"><div class="ex"><button class="fcard${L.flip?' back':''}" id="flip"><span class="fside">${L.flip?'Türkçe':LG.name}</span><span class="fword">${esc(L.flip?c.trs.join(' / '):c.de)}</span>${L.flip?`<span class="fsub">${esc(c.de)}</span>`:'<span class="note">Çevirmek için dokun</span>'}</button><div class="row2" style="justify-content:center;margin-top:14px"><button class="spk sm" data-say="${esc(c.de)}" aria-label="Dinle">${I.spk}</button></div></div></div>
 <div class="foot"><div class="fin" style="grid-template-columns:1fr 1fr">${L.flip?'<button class="ghost check" data-know="0">Bilmiyordum</button><button class="go check" data-know="1">Biliyordum</button>':'<span></span><button class="go check" id="flip">Çevir</button>'}</div></div>`;if(!L.flip&&st.autoSpeak)say(c.de)}
 function cardFlip(){if(!L||!L.cards)return;L.flip=!L.flip;cardView()}
 function cardAnswer(ok){if(!L||!L.cards)return;const c=L.deck[L.i];srs(c.de,ok);sfx(ok?'ok':'bad');if(ok)L.know++;const d=day();d.cards=(d.cards||0)+1;st.stats.cards++;
@@ -545,7 +596,7 @@ ${L.hint>0&&!(fb&&fb.ok)?`<div class="cfb hint">${L.hint===1?'Şu kelimeler geç
 $('#ov').innerHTML=`<div class="ovtop"><button class="icon" id="quit" aria-label="Kapat">${I.x}</button><div class="prog"><i style="width:${(done?n:L.i)/n*100}%"></i></div><button class="chip sm" id="ctext" aria-pressed="${!!st.coachText}" title="Almanca yazıyı hep göster">Aa</button></div>
 <div class="stage" id="cstage"><div class="ex coach"><div class="cintro">${sc.ic} <b>${esc(sc.t)}</b> · ${esc(sc.intro)}</div>${hist}${cur}</div></div>
 <div class="foot" id="foot">${done?`<button class="go check" id="quit2">Bitir</button>`:L.fb&&L.fb.ok?`<button class="go check" id="cnext">Devam</button>`:
-`<div class="cctl"><div class="heard" id="cheard"></div>${L.typing?`<form id="cform" class="cform"><input id="cin" autocomplete="off" placeholder="Almanca yaz…" lang="de"><button class="go">Gönder</button></form>`:`<button class="mic big" id="cmic2">${I.mic}<span>${L.fb?'Tekrar söyle':'Konuşmak için dokun'}</span></button>`}
+`<div class="cctl"><div class="heard" id="cheard"></div>${L.typing?`<form id="cform" class="cform"><input id="cin" autocomplete="off" placeholder="${LG.name} yaz…" lang="${LG.tl}"><button class="go">Gönder</button></form>`:`<button class="mic big" id="cmic2">${I.mic}<span>${L.fb?'Tekrar söyle':'Konuşmak için dokun'}</span></button>`}
 <div class="row2 cbtns"><button class="ghost" id="chint">💡 Yardım</button>${SR.ok?`<button class="ghost" id="cmode">${L.typing?'🎤 Sesle cevapla':'⌨️ Yazarak cevapla'}</button>`:''}${L.tries>=2||L.hint>=2?'<button class="ghost" id="cskip">Geç</button>':''}</div></div>`}</div>`;
 const S=$('#cstage');S.scrollTop=S.scrollHeight;S.querySelectorAll('[data-reveal]').forEach(b=>b.onclick=()=>{const t=document.createElement('span');t.className='revealed';t.textContent=b.dataset.reveal;b.replaceWith(t)});
 $('#ctext').onclick=()=>{st.coachText=!st.coachText;save();coachView()};
@@ -619,7 +670,7 @@ if(d.update){if(d.update==='check'){upd.msg='Denetleniyor…';render();checkUpda
 if(d.showtr){st.showTr=d.showtr==='1';save();render();return}
 if(d.sfx){st.sfx=d.sfx==='1';save();render();if(st.sfx)sfx('ok');return}
 if(d.sync){pull();return}
-if(d.logout){if(SB)await SB.auth.signOut();USER=null;sync={state:'out',at:0,msg:''};render();return}
+if(d.coursepick){coursePick();return}if(d.course){switchCourse(d.course);return}if(d.mclose){$('#modal').hidden=true;return}if(d.logout){if(d.logout==='1'){const b=e.target.closest('[data-logout]');b.dataset.logout='2';b.textContent='Eminim, çıkış yap';b.insertAdjacentHTML('afterend','<p class="note" style="margin-top:6px">İlerlemen hesabında kayıtlı. Çıkınca bu cihazdan silinir, başka biri kendi hesabıyla girebilir.</p>');return}if(SB)await SB.auth.signOut();USER=null;sync={state:'out',at:0,msg:''};const keep={rate:st.rate,voice:st.voice,sfx:st.sfx,autoSpeak:st.autoSpeak};st=Object.assign(migrate(null),keep);useCourse(st,COURSE);lsSet(KEY,JSON.stringify(st));rebuild();render();setTimeout(onboard,300);return}
 if(d.keydel){lsSet('ah-key','');try{localStorage.removeItem('ah-key')}catch(x){}render();return}
 if(d.keytest){const m=$('#keymsg');m.textContent='Deneniyor…';try{await ai('Antworte nur mit: ok',{max:5});m.textContent='Anahtar çalışıyor.'}catch(x){m.textContent=aiErr(x)}return}
 if(d.reset){if(d.reset==='ask')confirmReset=true;else if(d.reset==='no')confirmReset=false;else{st=migrate({custom:st.custom,gen:st.gen,onboarded:true,level:st.level});confirmReset=false;save()}render();return}
@@ -635,5 +686,5 @@ document.addEventListener('input',e=>{if(e.target.id==='wq'){wordQ=e.target.valu
 document.addEventListener('keydown',e=>{if(!L||L.story||L.cards||L.coach||L.blitz||$('#ov').hidden)return;if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='BUTTON'){const b=$('#chk')||$('#next');if(b&&!b.disabled){e.preventDefault();b.click()}}if(/^[1-4]$/.test(e.key)&&phase==='ask'){const o=document.querySelectorAll('[data-opt]')[+e.key-1];if(o)o.click()}});
 const NAPP=NATIVE?plug('App'):null;if(NAPP)try{NAPP.addListener('backButton',()=>{if(!$('#modal').hidden&&st.onboarded)$('#modal').hidden=true;else if(!$('#ov').hidden)closeLesson();else if(view!=='learn'){view='learn';render()}else NAPP.exitApp()})}catch(e){}
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!NATIVE)navigator.serviceWorker.register('sw.js').catch(()=>{});
-checkStreak();render();setTimeout(onboard,400);setTimeout(checkUpdate,1500);if(st.remind.on)applyRemind();
+if(swapped)save();checkStreak();render();setTimeout(onboard,400);setTimeout(checkUpdate,1500);if(st.remind.on)applyRemind();
 })();

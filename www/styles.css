@@ -322,3 +322,10 @@ input[type=email],input[type=password]{font:inherit;font-size:16px;width:100%;pa
 @media (max-width:420px){.bopts{grid-template-columns:1fr}}
 
 .scnlist .chip[aria-current="true"]{border-color:#7fd69a;background:color-mix(in srgb,#7fd69a 22%,var(--card))}
+.coursebtn{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:999px;padding:4px 10px;min-height:36px;font-weight:800;background:var(--card);color:var(--ink)}
+.coursebtn .cflag{font-size:18px;line-height:1}
+.coursebtn.wide{width:100%;justify-content:flex-start;border-radius:14px;padding:10px 12px;margin-top:8px}
+.coursebtn.wide small{margin-left:auto;color:var(--mute);font-weight:700}
+.lvpick .cflag{font-style:normal;font-size:28px;line-height:1;margin-right:4px}
+.lvpick button[data-course]{display:flex;align-items:center;gap:12px;text-align:left}
+.lvpick button[aria-current="true"]{border-color:var(--ok)}
