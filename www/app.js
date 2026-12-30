@@ -31,7 +31,9 @@ ru:{name:'Rusça',dat:'Rusçaya',poss:'Rusçası',flag:'🇷🇺',bcp:'ru-RU',tl
 {k:'S3',n:'3',cefr:'A1',t:'A1 · 2. kısım',d:'Tarih, emir kipi, şehir, ulaşım, sağlık, hareket fiilleri',c:'#ffa26b',total:30},
 {k:'S4',n:'4',cefr:'A2',t:'A2',d:'Fiil görünüşü, karşılaştırma, который, бы, yolculuk ve iş',c:'#ff8c7a',total:50},
 {k:'S5',n:'5',cefr:'B1',t:'B1 · 1. kısım',d:'Ortaçlar, ulaçlar, görüş bildirme, haberler, resmî yazışma',c:'#7fd69a',total:50},
-{k:'S6',n:'6',cefr:'B1',t:'B1 · 2. kısım',d:'Belirsizlik ekleri, deyimler, atasözleri, ekonomi, kültür',c:'#5ec4a8',total:50}]}};
+{k:'S6',n:'6',cefr:'B1',t:'B1 · 2. kısım',d:'Belirsizlik ekleri, deyimler, atasözleri, ekonomi, kültür',c:'#5ec4a8',total:50},
+{k:'S7',n:'7',cefr:'B2',t:'B2 · 1. kısım',d:'İkna, tartışma, deyimler, akademik ve resmî dil',c:'#7cb8ff',total:40},
+{k:'S8',n:'8',cefr:'B2',t:'B2 · 2. kısım',d:'Akıcı ve nüanslı Rusça: üslup, mizah, kültür',c:'#9aa6ff',total:40}]}};
 const LG=LANGS[COURSE]||LANGS.de;
 const TYPE_TIP={de:'ä, ö, ü, ß yerine ae, oe, ue, ss yazabilirsin.',ru:'Rusça klavyen yoksa Latin harfleriyle yazabilirsin: privet = привет.',en:'Kısaltmalar da olur: I am = I\'m.'}[COURSE]||'';
 const LEVELS=LG.levels;
