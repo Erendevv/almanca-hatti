@@ -52,7 +52,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest AlmancaHatti.apk --title "Almanca Hattı (son sürüm)" --notes "Derleme #${{ github.run_number }}. Telefonda bu sayfadan AlmancaHatti.apk dosyasını indirip kur." --prerelease
+          gh release create latest AlmancaHatti.apk --title "Solo Lingo (son sürüm)" --notes "Derleme #${{ github.run_number }}. Telefonda bu sayfadan AlmancaHatti.apk dosyasını indirip kur." --prerelease
 
   pages-build:
     needs: apk
