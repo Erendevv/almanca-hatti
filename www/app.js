@@ -23,7 +23,8 @@ en:{name:'İngilizce',dat:'İngilizceye',poss:'İngilizcesi',flag:'🇬🇧',bcp
 {k:'S4',n:'4',cefr:'A2',t:'A2',d:'Present perfect, koşul cümleleri, iş ve sağlık',c:'#ff8c7a',total:60},
 {k:'S5',n:'5',cefr:'B1',t:'B1 · 1. kısım',d:'Seyahat, iş, ilişkiler, günlük konuşmalar',c:'#7fd69a',total:255},
 {k:'S6',n:'6',cefr:'B1',t:'B1 · 2. kısım',d:'Görüş bildirme, haberler, dilekler, koşul cümleleri',c:'#5ec4a8',total:260},
-{k:'S7',n:'7',cefr:'B2',t:'B2 · 1. kısım',d:'İkna, pazarlık, deyimler, karmaşık duygular',c:'#7cb8ff',total:180}]},
+{k:'S7',n:'7',cefr:'B2',t:'B2 · 1. kısım',d:'İkna, pazarlık, deyimler, karmaşık duygular',c:'#7cb8ff',total:180},
+{k:'S8',n:'8',cefr:'B2',t:'B2 · 2. kısım',d:'Akıcı ve nüanslı İngilizce',c:'#9aa6ff',total:180}]},
 ru:{name:'Rusça',dat:'Rusçaya',poss:'Rusçası',flag:'🇷🇺',bcp:'ru-RU',tl:'ru',hello:'Привет',levels:[
 {k:'S1',n:'1',cefr:'A1',t:'Giriş',d:'Kiril alfabesi, ilk kelimeler, basit cümleler',c:'#ffc93c',total:9},
 {k:'S2',n:'2',cefr:'A1',t:'A1 · 1. kısım',d:'Haller, şimdiki ve geçmiş zaman, aile, ev, meslekler',c:'#ffb347',total:30},
