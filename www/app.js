@@ -29,7 +29,9 @@ ru:{name:'Rusça',dat:'Rusçaya',poss:'Rusçası',flag:'🇷🇺',bcp:'ru-RU',tl
 {k:'S1',n:'1',cefr:'A1',t:'Giriş',d:'Kiril alfabesi, ilk kelimeler, basit cümleler',c:'#ffc93c',total:9},
 {k:'S2',n:'2',cefr:'A1',t:'A1 · 1. kısım',d:'Haller, şimdiki ve geçmiş zaman, aile, ev, meslekler',c:'#ffb347',total:30},
 {k:'S3',n:'3',cefr:'A1',t:'A1 · 2. kısım',d:'Tarih, emir kipi, şehir, ulaşım, sağlık, hareket fiilleri',c:'#ffa26b',total:30},
-{k:'S4',n:'4',cefr:'A2',t:'A2',d:'Fiil görünüşü, karşılaştırma, который, бы, yolculuk ve iş',c:'#ff8c7a',total:50}]}};
+{k:'S4',n:'4',cefr:'A2',t:'A2',d:'Fiil görünüşü, karşılaştırma, который, бы, yolculuk ve iş',c:'#ff8c7a',total:50},
+{k:'S5',n:'5',cefr:'B1',t:'B1 · 1. kısım',d:'Ortaçlar, ulaçlar, görüş bildirme, haberler, resmî yazışma',c:'#7fd69a',total:50},
+{k:'S6',n:'6',cefr:'B1',t:'B1 · 2. kısım',d:'Belirsizlik ekleri, deyimler, atasözleri, ekonomi, kültür',c:'#5ec4a8',total:50}]}};
 const LG=LANGS[COURSE]||LANGS.de;
 const TYPE_TIP={de:'ä, ö, ü, ß yerine ae, oe, ue, ss yazabilirsin.',ru:'Rusça klavyen yoksa Latin harfleriyle yazabilirsin: privet = привет.',en:'Kısaltmalar da olur: I am = I\'m.'}[COURSE]||'';
 const LEVELS=LG.levels;
