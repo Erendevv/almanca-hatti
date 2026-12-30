@@ -28,7 +28,8 @@ en:{name:'İngilizce',dat:'İngilizceye',poss:'İngilizcesi',flag:'🇬🇧',bcp
 ru:{name:'Rusça',dat:'Rusçaya',poss:'Rusçası',flag:'🇷🇺',bcp:'ru-RU',tl:'ru',hello:'Привет',sample:'Здравствуйте! Как у вас дела сегодня?',levels:[
 {k:'S1',n:'1',cefr:'A1',t:'Giriş',d:'Kiril alfabesi, ilk kelimeler, basit cümleler',c:'#ffc93c',total:9},
 {k:'S2',n:'2',cefr:'A1',t:'A1 · 1. kısım',d:'Haller, şimdiki ve geçmiş zaman, aile, ev, meslekler',c:'#ffb347',total:30},
-{k:'S3',n:'3',cefr:'A1',t:'A1 · 2. kısım',d:'Tarih, emir kipi, şehir, alışveriş, gelecek zaman',c:'#ffa26b',total:14}]}};
+{k:'S3',n:'3',cefr:'A1',t:'A1 · 2. kısım',d:'Tarih, emir kipi, şehir, ulaşım, sağlık, hareket fiilleri',c:'#ffa26b',total:30},
+{k:'S4',n:'4',cefr:'A2',t:'A2',d:'Fiil görünüşü, karşılaştırma, который, бы, yolculuk ve iş',c:'#ff8c7a',total:50}]}};
 const LG=LANGS[COURSE]||LANGS.de;
 const TYPE_TIP={de:'ä, ö, ü, ß yerine ae, oe, ue, ss yazabilirsin.',ru:'Rusça klavyen yoksa Latin harfleriyle yazabilirsin: privet = привет.',en:'Kısaltmalar da olur: I am = I\'m.'}[COURSE]||'';
 const LEVELS=LG.levels;

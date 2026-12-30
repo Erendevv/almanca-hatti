@@ -1,4 +1,4 @@
-const C='ah-v24';
+const C='ah-v25';
 const FILES=['./','index.html','styles.css','app.js','content.js','content-en.js','content-ru.js','coach-data.js','coach-data-en.js','coach-data-ru.js','config.js','vendor/supabase.js','vendor/capacitor.js','icon.svg','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
