@@ -1,0 +1,260 @@
+Gratitude: Show appreciation for help
+Gratitude: Respond to unexpected gestures
+Gratitude: Express gratitude sincerely
+Gratitude: Share thoughtful gestures
+Gratitude: Express pride in someone
+My Home: Talk about living situations
+My Home: Ask for help with chores
+My Home: Describe your neighbors
+My Home: Talk about waking up habits
+My Home: Offer something to a guest
+Interests: Share your exercise habits
+Interests: Share recent activities
+Interests: Talk about hobbies and talents
+Interests: Share what you do regularly
+Interests: Explain your recent habits
+Small Talk: Introduce someone to others
+Small Talk: Ask about stress or worries
+Small Talk: Share surprising facts
+Small Talk: Ask about cultural experiences
+Small Talk: Suggest meeting up
+Experiences: Talk about playing sports
+Experiences: Share past outdoor experiences
+Experiences: Ask about someone's choices
+Experiences: Share plans and activities
+Experiences: Share opinions about sports
+Incident: Share past travel experiences
+Incident: Make a complaint
+Incident: Talk about past experiences
+Incident: Describe forgotten items
+Incident: Describe an unexpected situation
+News: Check if information is true
+News: Share concerns about pollution
+News: Describe historical battles
+News: Share thoughts on poverty
+News: Describe acts of rescue
+TV: Share your thoughts on shows
+TV: Describe your favorite movies
+TV: Ask for the remote control
+TV: Compare favorite TV shows
+TV: Ask about characters
+Decades: Describe achievements and milestones
+Decades: Share memories from the past
+Decades: Talk about past experiences
+Decades: Share achievements and challenges
+Decades: Share past experiences
+Friendship: Suggest plans to hang out
+Friendship: Recommend a place to eat
+Friendship: Express your thoughts politely
+Friendship: Express surprise at events
+Friendship: Send regards to someone
+Relatives: Talk about age
+Relatives: Talk about family connections
+Relatives: Share family stories
+Relatives: Describe your family connections
+Relatives: Talk about past family events
+Complaints: Ask someone to adjust something
+Complaints: React to unfair treatment
+Complaints: Express disappointment
+Complaints: Ask to return something
+Complaints: Express dissatisfaction
+They Said: Ask about what others think
+They Said: Share personal opinions
+They Said: Respond to questions about love
+They Said: Express regret about decisions
+They Said: Ask about prices and payments
+Religion: Discuss cultural traditions
+Religion: Describe religious practices
+Religion: Share your beliefs and traditions
+Religion: Express doubts and uncertainties
+Religion: React to stories about spirituality
+Suggestion: Recommend a dish or drink
+Suggestion: Offer choices to someone
+Suggestion: Recommend ways to improve
+Suggestion: Give travel advice
+Suggestion: Convince someone politely
+Moving: Explain preferences for a home
+Moving: Talk about renting a place
+Moving: Compare living preferences
+Moving: Describe your neighborhood
+Moving: Ask about moving plans
+Sorry: Share good and bad news
+Sorry: Talk about live events
+Sorry: Share feelings about breakups
+Sorry: Apologize for a mistake
+Sorry: Wish someone well
+Ambition: Share your career aspirations
+Ambition: Apply for a job
+Ambition: Express effort and dedication
+Ambition: Talk about personal challenges
+Ambition: Share your future goals
+Automobile: Ask for help at a gas station
+Automobile: Give instructions about windows
+Automobile: Describe car repair needs
+Automobile: Ask about car features
+Automobile: Handle car maintenance issues
+Food: Talk about food preferences
+Food: Talk about diet restrictions
+Food: Share dining recommendations
+Food: Make meal suggestions
+Food: Share opinions about flavors
+Doctor: Describe symptoms and feelings
+Doctor: Describe your symptoms
+Doctor: Ask for advice when sick
+Doctor: Explain a medical situation
+Doctor: Give advice for recovery
+School: Share your exam preparation plans
+School: Share school experiences
+School: Suggest a correction
+School: Practice tricky pronunciation
+School: Apply to a school or college
+Party: Plan a going-away party
+Party: Wish someone well before they leave
+Party: Share feelings about change
+Party: Stay in touch with others
+Party: Express good wishes
+Newspaper: Report on recent events
+Newspaper: Describe economic trends
+Newspaper: Describe natural disasters
+Newspaper: Talk about crime and safety
+Newspaper: Explain what caused trouble
+Traffic: Give driving advice
+Traffic: Ask about parking options
+Traffic: Talk about driving laws
+Traffic: Explain traffic rules
+Traffic: Talk about speeding and tickets
+Ranch: Describe life on a ranch
+Ranch: Describe relaxing outdoor activities
+Ranch: Talk about what the wind can do
+Ranch: Describe areas of a ranch
+Ranch: Express opinions about nature
+Advice: Imagine being in charge
+Advice: Offer shopping suggestions
+Advice: Express how someone might feel
+Advice: Give travel recommendations
+Advice: React to team performance
+Ambition: Talk about finding a job
+Ambition: Prepare for a job interview
+Ambition: Express job preferences
+Ambition: Explain reasons for career changes
+Ambition: Talk about dream jobs
+Tourism: Keep an eye on belongings
+Tourism: Ask how far something is
+Tourism: Describe relaxing activities
+Tourism: Describe your travel experiences
+Tourism: Respond to safety concerns
+Fame: Share opinions about actors
+Fame: Share your favorite TV shows
+Fame: Share surprising facts
+Fame: Share opinions about entertainment
+Fame: Express surprise at events
+Kitchen: Talk about recipes and cooking
+Kitchen: Describe how something smells
+Kitchen: Ask for favorite drinks
+Kitchen: Talk about different flavors
+Kitchen: Ask about ingredients
+Chat: Share memories from the past
+Chat: Change the topic in conversation
+Chat: Ask about decisions
+Chat: Share what you have learned
+Chat: Share a friendly message
+Store: Request help with returns
+Store: Share opinions about clothes
+Store: Exchange damaged items
+Store: Describe problems with items
+Store: Ask about store policies
+Speech: Share past experiences
+Speech: Make a toast at an event
+Speech: Introduce a guest speaker
+Speech: Explain what is necessary
+Speech: Talk about volunteering
+My home: Suggest what someone should do
+My home: Ask for help with broken items
+My home: Express opinions about purchases
+My home: Describe furniture in your home
+My home: Ask for help with chores
+Mistakes: Express regret for a decision
+Mistakes: Ask if someone is on the right path
+Mistakes: Respond to selfish behavior
+Mistakes: Explain what you would have done
+Mistakes: Express regret about actions
+Fears: Offer help or reassurance
+Fears: Describe strange sounds
+Fears: Share risky situations
+Fears: Describe something disgusting
+Fears: Share a story about escape
+Internet: Compare old and new technology
+Internet: Talk about getting used to devices
+Internet: Ask about using technology
+Internet: Share tech habits
+Internet: Explain tech issues
+Guests: Talk about museum visits
+Guests: React to performances
+Guests: Share your thoughts on poems
+Guests: Ask about show details
+Guests: Express surprise and gratitude
+Tradition: Share summer activities
+Tradition: Ask about fall traditions
+Tradition: Describe winter activities
+Tradition: Plan spring cleaning
+Tradition: Discuss candle lighting
+Dinner: Ask about menu options
+Dinner: Order appetizers and sides
+Dinner: Comment on portion sizes
+Dinner: Send back restaurant food
+Dinner: Share thoughts on a meal
+Ecology: Discuss environmental problems
+Ecology: Ask about protecting nature
+Ecology: Explain the effects of pollution
+Ecology: Express concerns about nature
+Ecology: Protect endangered species
+Good taste: Share opinions on movies
+Good taste: Explain decisions about paintings
+Good taste: React to past experiences
+Good taste: Discuss artistic works
+Good taste: Share opinions on entertainment
+Beauty: Ask about hair salons
+Beauty: Describe someone's appearance
+Beauty: Talk about doing nails
+Beauty: Apply makeup step by step
+Beauty: Discuss piercings and tattoos
+Bargain: Decide what to buy
+Bargain: Compare shopping options
+Bargain: Ask about discounts
+Bargain: Respond to shopping experiences
+Bargain: Talk about vintage finds
+Sports: Describe an athletic event
+Sports: Share expectations for competitions
+Sports: Compare team strengths
+Sports: Talk about sports equipment
+Sports: Encourage someone to do better
+Health: Give health-related advice
+Health: Discuss medical procedures
+Health: Explain health treatments
+Health: Express health concerns
+Health: Share your fitness routine
+Office: Talk about job interviews
+Office: Clarify misunderstandings
+Office: Suggest rescheduling a meeting
+Office: Explain your reasoning
+Office: Schedule a meeting time
+Travel: Reserve a seat ahead of time
+Travel: Ask about immigration status
+Travel: Explain airport processes
+Travel: Ask about travel experiences
+Travel: Report a problem
+Crime: Explain penalties
+Crime: Talk about corruption
+Crime: Prove something with evidence
+Crime: Explain legal processes
+Crime: Respond to evidence and proof
+History: Ask about ancient tools
+History: Describe historical events
+History: Share stories about war
+History: Explain why people immigrated
+History: Explain how technology has changed
+Wishes: Express wishes about life
+Wishes: React to annoying habits
+Wishes: Share wishes for the past
+Wishes: Express hopes and dreams
+Wishes: Encourage someone to succeed

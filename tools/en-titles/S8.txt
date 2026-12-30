@@ -1,0 +1,180 @@
+Commercial: Share benefits of a product
+Commercial: Highlight product benefits
+Commercial: Make recommendations
+Commercial: Describe useful products
+Commercial: Justify your purchases
+Please: Ask for a favor
+Please: Offer to do small favors
+Please: Persuade someone to help
+Please: Offer to help politely
+Please: Offer to return the favor
+Refund: Explain a product issue
+Refund: Ask for a refund
+Refund: Explain why an item is defective
+Refund: Provide proof of purchase
+Refund: Express dissatisfaction
+News: Share fascinating stories
+News: Celebrate achievements
+News: Explore local events and deals
+News: Share exciting updates
+News: Describe acts of bravery
+Music: Share experiences about music
+Music: Describe life in the past
+Music: Talk about music history
+Music: Share your favorite music genres
+Music: Talk about influential artists
+Business: Propose a new business idea
+Business: Predict the right timing
+Business: Describe trends in data
+Business: Discuss changes in trends
+Business: Describe how businesses grow
+Years: Explain the role of unions
+Years: Compare past and present roles
+Years: Describe changes over time
+Years: Compare old and new methods
+Years: Compare life now and in the past
+Game Day: Suggest where to sit
+Game Day: React to unexpected situations
+Game Day: Plan for a tailgating party
+Game Day: Talk about past game experiences
+Game Day: React to referee decisions
+Courtroom: Present evidence in a case
+Courtroom: Present an argument
+Courtroom: Evaluate evidence for guilt
+Courtroom: Defend an alibi
+Courtroom: Explain legal outcomes
+Scam: Warn someone about a scam
+Scam: Describe a suspicious situation
+Scam: Speak up about dishonesty
+Scam: Express regret about actions
+Scam: Complain about bad service
+Planning: Suggest ideas for an event
+Planning: Explain your preferences
+Planning: Respond to catering ideas
+Planning: React to unexpected problems
+Planning: Suggest a compromise
+Detective: Describe suspicious events
+Detective: Ask questions about clues
+Detective: Identify possible suspects
+Detective: Analyze clues from a scene
+Detective: Make conclusions based on evidence
+Campfire: Share your excitement for camping
+Campfire: React to scary stories
+Campfire: Tell stories with cliffhangers
+Campfire: Describe mysterious events
+Campfire: Share spooky camping stories
+Big City: Describe your hometown
+Big City: Dream about future goals
+Big City: Share your neighborhood experiences
+Big City: Ask about meeting people
+Big City: Express feelings about city life
+Theme Park: Suggest plans for a visit
+Theme Park: Compare ride preferences
+Theme Park: Share thoughts about closures
+Theme Park: Express frustration while waiting
+Theme Park: Talk about plans and changes
+Roommates: Bring up an issue politely
+Roommates: Address shared responsibilities
+Roommates: Ask others to change habits
+Roommates: Negotiate household responsibilities
+Roommates: Make and keep promises
+Theater: Share feelings about auditions
+Theater: Share thoughts on rehearsals
+Theater: Express worries about a performance
+Theater: Predict what might happen
+Theater: Express feelings about opening night
+Prom: Ask about someone's plans
+Prom: Confirm details with others
+Prom: Suggest clothing for an event
+Prom: Talk about prom traditions
+Prom: Share opinions about outfits
+Party: Plan a party with someone
+Party: Share your opinions about things
+Party: Plan a party menu
+Party: Lift and describe objects
+Party: React to unexpected situations
+Travel: Share your travel plans
+Travel: Share vacation preferences
+Travel: Look into options for travel
+Travel: Adjust your travel plans
+Travel: Share changes to your plans
+Business: Share milestones and achievements
+Business: Describe business challenges
+Business: Share milestones in your work
+Business: Talk about family businesses
+Business: Discuss family-owned businesses
+Friday: Express your preferences
+Friday: Suggest plans for the evening
+Friday: Express what you feel like eating
+Friday: Share your preferences
+Friday: Ask whose turn it is
+Bargain: Share plans to declutter
+Bargain: Ask about an item's condition
+Bargain: Express interest in buying
+Bargain: Describe an item's condition
+Bargain: Express excitement about deals
+Gym: Set fitness goals
+Gym: Share exercise routines
+Gym: Talk about exercise challenges
+Gym: Encourage someone to exercise
+Gym: Follow workout instructions
+Gala: Describe formal events
+Gala: Offer food or drinks
+Gala: Mingle with new people
+Gala: Decline an invitation politely
+Gala: Thank someone for hosting
+Cleaning: Get ready for a visitor
+Cleaning: Ask about cleaning priorities
+Cleaning: Ask for help with cleaning
+Cleaning: Suggest items to buy
+Cleaning: Explain how to prepare a space
+Old Friend: Catch up with someone
+Old Friend: Share how things have been
+Old Friend: Catch up on family news
+Old Friend: Share updates about your life
+Old Friend: Share promises and plans
+Excuses: Follow up on a conversation
+Excuses: Share background information
+Excuses: Respond to feedback about mistakes
+Excuses: Address failures
+Excuses: Suggest ways to improve
+Outdoors: Suggest outdoor activities
+Outdoors: Talk about necessary gear
+Outdoors: Express conditions for plans
+Outdoors: Share opinions about hiking
+Outdoors: Talk about outdoor plans
+Olympics: Describe athlete achievements
+Olympics: Predict who will win medals
+Olympics: Talk about upcoming events
+Olympics: Predict game outcomes
+Olympics: Share your ultimate goals
+History: Explore local heritage sites
+History: Highlight important landmarks
+History: Compare different artworks
+History: Describe historical artifacts
+History: Compare landmarks or sites
+Mystery: Debate theories about pyramids
+Mystery: Share your opinion on UFOs
+Mystery: Share theories about the past
+Mystery: Discuss improbable scenarios
+Mystery: Share beliefs about aliens
+Magic Show: Welcome someone to the stage
+Magic Show: React to a magic performance
+Magic Show: React to surprising events
+Magic Show: Celebrate a great performance
+Magic Show: Explain how something works
+Memories: Share childhood activities
+Memories: Share past routines
+Memories: Share stories about habits
+Memories: Describe favorite places
+Memories: Express feelings of nostalgia
+Bad Day: Explain why you're late
+Bad Day: Apologize for being late
+Bad Day: Share a story about your car
+Bad Day: Describe car troubles
+Bad Day: Share a frustrating experience
+Graduation: Congratulate someone's success
+Graduation: Express determination and effort
+Graduation: Celebrate academic achievements
+Graduation: Express gratitude for support
+Graduation: Share your hopes for the future

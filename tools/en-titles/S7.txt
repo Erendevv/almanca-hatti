@@ -1,0 +1,180 @@
+Permission: Respond to requests
+Permission: Ask for permission
+Permission: Negotiate a compromise
+Permission: Express reactions
+Permission: Explain rules and expectations
+Health: Talk about feeling unwell
+Health: Share advice about medicine
+Health: Express doubts about health
+Health: Share what you have heard
+Health: Talk about health risks
+My Home: Describe your ideal home
+My Home: Talk about your neighborhood
+My Home: Compare housing features
+My Home: Express feelings about homes
+My Home: Express your preferences
+Advice: Share feelings about a situation
+Advice: Give advice about past actions
+Advice: Express regret about actions
+Advice: Apologize and seek forgiveness
+Advice: Resolve misunderstandings
+Work: Explain qualifications
+Work: Ask about schedules
+Work: Express preferences for deadlines
+Work: Suggest the next steps
+Work: Share your excitement about a role
+Garden: Ask about planting methods
+Garden: Talk about what needs to be done
+Garden: Plan where to grow things
+Garden: Talk about yard maintenance
+Garden: Give advice about plants
+Travel: Describe ideal vacation spots
+Travel: Describe cruise ship features
+Travel: Make a stop during a trip
+Travel: Compare travel options
+Travel: Talk about making backup plans
+Reunion: Share surprising updates
+Reunion: Share memories from the past
+Reunion: Reflect on past experiences
+Reunion: Talk about making mistakes
+Reunion: Describe special bonds
+Campaign: Make promises about the future
+Campaign: Express opinions about candidates
+Campaign: Talk about elections
+Campaign: Predict future outcomes
+Campaign: Stand up for important causes
+Weather: Talk about the weather
+Weather: Talk about rain
+Weather: Predict the impact of weather
+Weather: Ask about weather changes
+Weather: Talk about snow activities
+Risks: Advise against risky actions
+Risks: Warn someone about danger
+Risks: Explain consequences
+Risks: Express concern about danger
+Risks: Set boundaries in conversations
+Routines: Give instructions for tasks
+Routines: Ask for help with errands
+Routines: Explain daily responsibilities
+Routines: Talk about family support
+Routines: Assign responsibilities for tasks
+Cliché: Share first impressions
+Cliché: Explain common misconceptions
+Cliché: Avoid jumping to conclusions
+Cliché: Share opinions on competition
+Cliché: Respond to unrealistic ideas
+Mistakes: Admit to past mistakes
+Mistakes: Express regret about past actions
+Mistakes: React to personal challenges
+Mistakes: Explain reasons for failure
+Mistakes: Wish things had gone differently
+Studies: Ask about majors and interests
+Studies: Ask about people's roles
+Studies: Review class assignments
+Studies: Ask about feedback
+Studies: Ask for help with tasks
+Nostalgia: Share memories from the past
+Nostalgia: Describe past traditions
+Nostalgia: Talk about feeling homesick
+Nostalgia: Recall moments you enjoyed
+Nostalgia: Remember pranks and jokes
+Likes: Compliment someone's home
+Likes: Describe appealing foods
+Likes: Share personal obsessions
+Likes: Share your opinions on trends
+Likes: Make plans with others
+Office: Share reasons for decisions
+Office: Express frustration about problems
+Office: Share reasons for letting someone go
+Office: Suggest ways to improve teamwork
+Office: Suggest next steps
+Etiquette: Respond to an invitation
+Etiquette: Plan a party setup
+Etiquette: Make arrangements for events
+Etiquette: Talk about honoring someone
+Etiquette: Ask about event details
+Doctor: Talk about healthy habits
+Doctor: Give advice about injuries
+Doctor: Ask for medical advice
+Doctor: Ask about health issues
+Doctor: Respond to someone feeling unwell
+My Home: Explain issues with a house
+My Home: Share feelings about stress
+My Home: Complain about house problems
+My Home: React to repairs and issues
+My Home: Express feelings about renovations
+Couples: Express how things have changed
+Couples: Share opinions about family decisions
+Couples: Suggest a solution
+Couples: Reach agreements together
+Couples: Respond to opinions
+Fairytale: Talk about a long journey
+Fairytale: React to approaching danger
+Fairytale: Share your biggest worry
+Fairytale: Retell a story with key events
+Fairytale: Retell a magical story
+Motivation: Share personal challenges
+Motivation: Reflect on past experiences
+Motivation: Express your goals and plans
+Motivation: Work on improving yourself
+Motivation: Reflect on making decisions
+Gossip: React to strange situations
+Gossip: Share awkward experiences
+Gossip: React to someone's situation
+Gossip: React to surprising news
+Gossip: Share opinions about rumors
+Ghost: Explain why you feel uneasy
+Ghost: React to strange events
+Ghost: Describe what seemed off
+Ghost: Describe spooky experiences
+Ghost: Share an escape story
+Neighbors: Describe strange behavior
+Neighbors: Express annoyance about neighbors
+Neighbors: Address neighborly issues
+Neighbors: Express frustration politely
+Neighbors: Respond to difficult situations
+Returning: Explain why you moved back home
+Returning: Describe changes in your life
+Returning: Reflect on your feelings
+Returning: Describe changes in behavior
+Returning: Reflect on personal decisions
+Soap Opera: Describe dramatic plot twists
+Soap Opera: Describe hidden traits of people
+Soap Opera: React to shocking revelations
+Soap Opera: Compare characters to real life
+Soap Opera: Describe character behaviors
+The Island: Share how people overcame challenges
+The Island: Describe natural discoveries
+The Island: Express concerns about safety
+The Island: Describe survival activities
+The Island: Reflect on challenging situations
+Drama: React to accusations
+Drama: React to rumors and feelings
+Drama: Share your point of view
+Drama: Express frustration politely
+Drama: Express feelings about conflict
+Bad Day: Give feedback on mistakes
+Bad Day: React to upsetting situations
+Bad Day: Comfort someone after an accident
+Bad Day: Show understanding and offer help
+Bad Day: Offer help to someone struggling
+Chat: Add your thoughts politely
+Chat: Share opinions about politics
+Chat: Talk about mutual friends
+Chat: Return to a previous topic
+Chat: Invite someone to join
+Negotiate: Discuss job-related choices
+Negotiate: Ask for sensitive details
+Negotiate: Request a brief meeting
+Negotiate: Ask about workplace policies
+Negotiate: Express concerns about decisions
+Siblings: Question someone's behavior
+Siblings: Accuse someone of causing trouble
+Siblings: Respond to accusations
+Siblings: Apologize for your behavior
+Siblings: Reflect on childhood memories
+Superhero: Imagine having superpowers
+Superhero: Describe superhero traits
+Superhero: Compare heroes and villains
+Superhero: Imagine alternate endings
+Superhero: Predict what will happen next

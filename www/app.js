@@ -19,7 +19,8 @@ de:{name:'Almanca',dat:'Almancaya',poss:'Almancası',flag:'🇩🇪',bcp:'de-DE'
 en:{name:'İngilizce',dat:'İngilizceye',poss:'İngilizcesi',flag:'🇬🇧',bcp:'en-US',tl:'en',hello:'Hello',levels:[
 {k:'S1',n:'1',cefr:'A1',t:'Giriş',d:'İlk kelimeler, selamlaşma, kendini tanıtma',c:'#ffc93c',total:10},
 {k:'S2',n:'2',cefr:'A1',t:'A1 · 1. kısım',d:'Günlük hayat, aile, yemek, şehir',c:'#ffb347',total:30},
-{k:'S3',n:'3',cefr:'A1',t:'A1 · 2. kısım',d:'Rutin, alışveriş, seyahat, geçmiş zaman',c:'#ffa26b',total:30}]},
+{k:'S3',n:'3',cefr:'A1',t:'A1 · 2. kısım',d:'Rutin, alışveriş, seyahat, geçmiş zaman',c:'#ffa26b',total:30},
+{k:'S4',n:'4',cefr:'A2',t:'A2',d:'Present perfect, koşul cümleleri, iş ve sağlık',c:'#ff8c7a',total:60}]},
 ru:{name:'Rusça',dat:'Rusçaya',poss:'Rusçası',flag:'🇷🇺',bcp:'ru-RU',tl:'ru',hello:'Привет',levels:[
 {k:'S1',n:'1',cefr:'A1',t:'Giriş',d:'Kiril alfabesi, ilk kelimeler, basit cümleler',c:'#ffc93c',total:9},
 {k:'S2',n:'2',cefr:'A1',t:'A1 · 1. kısım',d:'Haller, şimdiki ve geçmiş zaman, aile, ev, meslekler',c:'#ffb347',total:30},

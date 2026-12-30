@@ -1,0 +1,255 @@
+Solo trip: Compare travel experiences
+Solo trip: Ask about transportation
+Solo trip: Reserve a hotel room
+Solo trip: Pay for public transportation
+Solo trip: Express feelings about travel
+Delivery: Suggest ordering food
+Delivery: Talk about food allergies
+Delivery: Describe food preferences
+Delivery: Ask about drink options
+Delivery: React to food and delivery issues
+At School: Ask for help with homework
+At School: Review notes for a test
+At School: Clarify confusing instructions
+At School: Talk about class activities
+At School: Share your academic plans
+Interview: Talk about job applications
+Interview: Respond to job interview questions
+Interview: Talk about your work history
+Interview: Ask questions about the job
+Interview: Respond to job offers
+Chores: Talk about cleaning routines
+Chores: Share opinions on housework
+Chores: Ask about responsibilities
+Chores: Share what went wrong
+Chores: Make excuses
+Meeting: Offer help with tech problems
+Meeting: Comment on someone's appearance
+Meeting: Talk about the temperature outside
+Meeting: Discuss the weather forecast
+Meeting: Discuss today's agenda topics
+Reunion: Talk about annual events
+Reunion: Introduce people to each other
+Reunion: Talk about spending time together
+Reunion: Share personal changes
+Reunion: Express readiness to leave
+Health: Ask for help with symptoms
+Health: Describe how you feel
+Health: Talk about medicine
+Health: Describe symptoms and injuries
+Health: Ask for medicine at a pharmacy
+Innovation: Share thoughts about websites
+Innovation: Share ideas about online posts
+Innovation: Post about your experiences
+Innovation: Share concerns about privacy
+Innovation: Share thoughts on technology
+Routines: Help others with daily tasks
+Routines: Talk about your morning habits
+Routines: Express feelings about fear
+Routines: Talk about daily habits
+Routines: Express feeling stressed
+Stories: Share excitement about stories
+Stories: Talk about characters and actions
+Stories: Tell stories in the past
+Stories: React to surprising discoveries
+Stories: Describe shiny objects
+Wedding: Talk about wedding plans
+Wedding: Describe wedding traditions
+Wedding: Talk about events at a wedding
+Wedding: React to wedding surprises
+Wedding: Describe a wedding tradition
+Memories: Share stories about childhood
+Memories: Talk about hobbies you used to have
+Memories: Describe past routines
+Memories: Share childhood activities
+Memories: Compare past and present habits
+Relations: Describe relationships around you
+Relations: Talk about relationships
+Relations: Express trust in others
+Relations: Describe relationships and roles
+Relations: Share thoughts on honesty
+Clothing: React to opinions about clothes
+Clothing: Talk about clothing quality
+Clothing: Comment on clothing styles
+Clothing: Talk about shopping plans
+Clothing: Ask about prices and sales
+Airport: Book a flight
+Airport: Ask about flight information
+Airport: Explain travel confusion
+Airport: Ask about traveling abroad
+Airport: Ask about travel documents
+News: Share opinions on leaders
+News: Share surprising news stories
+News: Talk about crimes and consequences
+News: Share what you expected
+News: React to information in the news
+Wildlife: Ask about jungle animals
+Wildlife: Ask what wild animals can do
+Wildlife: Ask about animal behavior
+Wildlife: Speak quietly around animals
+Wildlife: Ask about animals in nature
+Old Times: Share childhood memories
+Old Times: Compare past and present habits
+Old Times: Describe past household routines
+Old Times: Share memories about school
+Old Times: Compare life now and then
+Romance: Share details about a date
+Romance: Explain reasons for breakups
+Romance: React to surprising news
+Romance: Talk about relationships
+Romance: Describe someone's habits
+Party: Plan a party with friends
+Party: Welcome someone warmly
+Party: Introduce yourself to someone
+Party: Comment on song lyrics
+Party: Offer to help with tasks
+The visit: Describe family routines
+The visit: Express how you feel about visits
+The visit: Talk about parking challenges
+The visit: Describe a room in your house
+The visit: React to events and plans
+Promotion: Ask about work opportunities
+Promotion: Apply for a job online
+Promotion: Talk about career success
+Promotion: Discuss salary and benefits
+Promotion: Talk about professional roles
+Debate: Share your thoughts on solutions
+Debate: Share your opinion on an issue
+Debate: Share different opinions
+Debate: Respond to opposing viewpoints
+Debate: Ask how to solve a problem
+Arts: Talk about favorite books
+Arts: Share opinions about performances
+Arts: Describe scenes from a movie
+Arts: Describe cultural activities
+Arts: Share your thoughts on performances
+Bedtime: Share your dreams or nightmares
+Bedtime: Talk about what kept you awake
+Bedtime: Describe a strange dream
+Bedtime: Talk about sleep preferences
+Bedtime: Describe your sleep habits
+Games: Ask for help with tasks
+Games: Share opinions about sports
+Games: Express amazement about events
+Games: Share how you feel during activities
+Games: Share your thoughts on sports
+Halloween: Ask about someone's preferences
+Halloween: Describe costumes and outfits
+Halloween: Ask about past events
+Halloween: Describe loose and tight clothing
+Halloween: Shop for party outfits
+Marriage: Ask about wedding details
+Marriage: Talk about honeymoons
+Marriage: Share plans and special dates
+Marriage: Talk about relationships
+Marriage: Share your travel preferences
+Hiking: Ask about the right direction
+Hiking: Describe outdoor experiences
+Hiking: Describe natural beauty
+Hiking: Describe things you see in nature
+Hiking: Choose a new place to explore
+Secrets: React to someone lying
+Secrets: Realize what is happening
+Secrets: Describe surprising events
+Secrets: Share what you have heard
+Secrets: React to surprising events
+Doctor: Describe your symptoms
+Doctor: Reschedule an appointment
+Doctor: Explain an injury or condition
+Doctor: Respond to health issues
+Doctor: Describe medical conditions
+Studies: Explain what is necessary
+Studies: Describe your internship experience
+Studies: Talk about handing in assignments
+Studies: Share your opinions on books
+Studies: Talk about difficulties in class
+Moving: Talk about getting rid of things
+Moving: Explain how to save money
+Moving: Express concerns about a place
+Moving: Explain why something is convenient
+Moving: Describe problems at home
+Transit: Ask for a ride
+Transit: Ask about traffic conditions
+Transit: Share experiences with driving
+Transit: Give driving instructions
+Transit: Talk about traffic situations
+Surprise: Ask for an explanation
+Surprise: Share surprising news
+Surprise: React to surprising situations
+Surprise: Express disbelief
+Surprise: Respond to feelings and forgiveness
+Technology: Look up information online
+Technology: Plug in electronic devices
+Technology: Sign someone up for a service
+Technology: Back up your files
+Technology: Explain how to set something up
+Politics: Share opinions about the government
+Politics: Talk about local elections
+Politics: React to political changes
+Politics: Clarify what someone means
+Politics: Mention key details in stories
+Fears: Express your fears and anxieties
+Fears: Respond to dangerous situations
+Fears: Express what makes you scared
+Fears: React to unsettling situations
+Fears: Ask someone to calm down
+Cinema: Describe animated movies
+Cinema: Share your favorite movie genre
+Cinema: Share opinions about movies
+Cinema: Go to see a movie
+Cinema: Share your thoughts on movies
+Tournament: Ask about favorite teams
+Tournament: Talk about athletic competitions
+Tournament: Cheer for your favorite team
+Tournament: React to a game situation
+Tournament: Compare scores and results
+Bank: Make bank transactions
+Bank: Transfer money online
+Bank: Ask about opening an account
+Bank: Express gratitude for help
+Bank: Plan a budget
+Contacts: Introduce someone to others
+Contacts: Address people formally
+Contacts: Talk about job opportunities
+Contacts: Describe annoying behaviors
+Contacts: Share how someone is feeling
+Outdoors: Talk about the weather forecast
+Outdoors: Describe weather conditions
+Outdoors: Share experiences with animals
+Outdoors: Describe desert environments
+Outdoors: Describe snow activities
+Dinner: Order food at a restaurant
+Dinner: Talk about food preferences
+Dinner: Order food to go
+Dinner: React to mistakes in orders
+Dinner: Offer to share food
+Concert: Share your music preferences
+Concert: Share your opinion on music
+Concert: Compliment someone's talent
+Concert: Talk about ticket prices
+Concert: Ask where your seat is
+Crime: Describe a robbery
+Crime: Report details about a theft
+Crime: Describe suspicious events
+Crime: Report an emergency
+Crime: File a police report
+Day Off: Invite someone to meet up
+Day Off: Share your monthly routine
+Day Off: Schedule a day off
+Day Off: Talk about sports events
+Day Off: Share your holiday traditions
+Shopping: Express preferences while shopping
+Shopping: Talk about clothing sizes
+Shopping: Compare product quality
+Shopping: Ask about prices and costs
+Shopping: Talk about finding bargains
+Decades: Share memories from the past
+Decades: Talk about historical events
+Decades: Share events from specific years
+Decades: Talk about how things have changed
+Decades: Talk about different generations
+Tourism: Share your travel preferences
+Tourism: Ask about ticket options
+Tourism: Respond to travel updates
+Tourism: Share travel experiences
+Tourism: Ask about flight details
