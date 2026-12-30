@@ -329,3 +329,8 @@ input[type=email],input[type=password]{font:inherit;font-size:16px;width:100%;pa
 .lvpick .cflag{font-style:normal;font-size:28px;line-height:1;margin-right:4px}
 .lvpick button[data-course]{display:flex;align-items:center;gap:12px;text-align:left}
 .lvpick button[aria-current="true"]{border-color:var(--ok)}
+.vlist{display:grid;gap:8px}
+.vopt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);color:var(--ink);min-height:48px}
+.vopt small{color:var(--mute);font-weight:600;margin-top:2px}
+.vopt[aria-pressed="true"]{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}

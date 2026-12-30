@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AhSpeechPlugin.class);
+        registerPlugin(AhVoicePlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
